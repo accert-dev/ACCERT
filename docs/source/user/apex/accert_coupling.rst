@@ -19,17 +19,44 @@ the APEX scenario is left as you wrote it, including other overrides.
   input. Without an Electric power entry there is no $/kWe value and the
   bridge stops with an error.
 * **Dollar year.** APEX treats an external OCC as USD2025 and does not
-  escalate it. The bridge checks ``escalated_dollar_year`` in the CSV and
-  refuses anything other than 2025. 2025 is the ACCERT default target year.
+  escalate it. The bridge reads ``escalated_dollar_year`` from the CSV and
+  refuses anything other than 2025, which is the ACCERT default target year.
+  The APEX scenario must also be in ``USD2025``.
 * **First unit.** APEX treats the external OCC as the first-unit (BOAK)
-  cost and still applies learning and multi-unit savings to later units. If
-  the ACCERT model already prices the whole multi-unit site (the AP1000
-  example covers two units), set ``"apply_multi_unit_saving": false`` in
-  the APEX scenario so the saving is not counted twice.
+  cost. Later units are still reduced by multi-unit savings and, with phased
+  construction, by batch learning. If the ACCERT model already prices the
+  whole multi-unit site (the AP1000 example covers two units), set
+  ``"apply_multi_unit_saving": false`` and ``"phasing_strategy": "All at
+  once"`` so the reduction is not counted twice. If ACCERT costed a single
+  unit, leave them on.
 
 Only OCC is passed for now. APEX also accepts FOM, VOM, fuel, and GCC
 overrides (see :ref:`apex_input`); they can be added to the bridge once
 ACCERT reports them.
+
+Checks
+------
+
+Before writing the APEX input the bridge runs APEX once on it. It stops with
+an error when:
+
+* the CSV is not a current ACCERT post-process file, the metric is missing,
+  or there is no $/kWe value or dollar year;
+* the ACCERT OCC is not in 2025 dollars, or the APEX scenario is not
+  ``USD2025``;
+* APEX's first-unit OCC does not come out equal to the ACCERT value.
+
+It prints a ``WARNING`` line, and still writes the input, when:
+
+* ACCERT costed the whole site and APEX lowers the average OCC below the
+  ACCERT value (the message gives both numbers);
+* the ACCERT plant size matches neither the APEX unit size nor the site
+  total;
+* the APEX scenario is ``uprate``, where the OCC applies to the added
+  capacity only.
+
+A ``NOTE`` line is printed if the APEX scenario already had an OCC override
+that the ACCERT value replaces.
 
 Preparing the ACCERT input
 --------------------------
@@ -40,13 +67,14 @@ The ACCERT input needs the OCC post-process block and an electric power:
 
    accert {
        ref_model = "AP1000"
+       target_dollar_year = 2025
        post_process { occ = true }
        power(Thermal){ value = 6800 unit = MW }
        power(Electric){ value = 2234 unit = MW }
        ...
    }
 
-``tutorial/accert/AP1000.son`` already has both.
+``tutorial/accert/AP1000.son`` already has these.
 
 Preparing the APEX scenario
 ---------------------------
@@ -54,8 +82,8 @@ Preparing the APEX scenario
 Write the APEX scenario as usual (see :ref:`apex_input`), leaving out the OCC.
 The unit size and count should describe the same plant ACCERT costed.
 ``tutorial/apex/AP1000.apex.json`` is set up for the two-unit AP1000 example:
-two 1117 MWe units, a 2234 MWe data-center load, and multi-unit savings
-turned off.
+two 1117 MWe units built at once, a 2234 MWe data-center load, and multi-unit
+savings turned off.
 
 Running
 -------
@@ -66,16 +94,20 @@ Run ACCERT first, then APEX:
 
    $ python src/apex_bridge.py -i tutorial/accert/AP1000.son \
        --scenario tutorial/apex/AP1000.apex.json \
-       -o apex_input.json --run greenfield
+       -o apex_input.json --run
 
-Or start from a post-process CSV you already have. This does not need
-Workbench:
+ACCERT does not need Workbench here; without ``sonvalidxml`` it reads the
+SON input with its own parser. To start from a post-process CSV you already
+have:
 
 .. code-block:: shell
 
    $ python src/apex_bridge.py --post-csv AP1000_post_20261110_101500.csv \
        --scenario tutorial/apex/AP1000.apex.json \
-       -o apex_input.json --run greenfield --xlsx AP1000_APEX.xlsx
+       -o apex_input.json --run --xlsx AP1000_APEX.xlsx
+
+For the AP1000 example this gives a total OCC of about 7,395 $/kWe and a
+Mode 1 LCOE of about 65 $/MWh.
 
 Without ``--run`` the bridge only writes ``apex_input.json``, which can then
 go to the APEX command line:
@@ -96,13 +128,15 @@ go to the APEX command line:
      - existing ``*_post_*.csv`` file (instead of ``-i``)
    * - ``--scenario``
      - APEX scenario JSON to start from
+   * - ``--type``
+     - ``greenfield`` (default), ``c2n``, or ``uprate``. Selects the APEX
+       defaults for fields the scenario leaves out.
    * - ``--metric``
      - post-process metric to use, default ``total_OCC``
    * - ``-o``, ``--output``
      - APEX input file to write, default ``apex_input.json``
    * - ``--run``
-     - ``greenfield``, ``c2n``, or ``uprate``: also run APEX and print the
-       prices
+     - also run APEX and print the OCC and prices
    * - ``--xlsx``
      - APEX results workbook, used with ``--run``
 
@@ -118,12 +152,14 @@ From Python
 
 .. code-block:: python
 
-   from apex_bridge import build_apex_input, run_apex
+   from apex_bridge import build_apex_input, check_scenario, read_accert_occ, run_apex
 
-   data = build_apex_input("AP1000_post_20261110_101500.csv",
-                           scenario="tutorial/apex/AP1000.apex.json")
+   post_csv = "AP1000_post_20261110_101500.csv"
+   data = build_apex_input(post_csv, scenario="tutorial/apex/AP1000.apex.json")
+   for message in check_scenario(data, "greenfield", read_accert_occ(post_csv)["electric_mw"]):
+       print("WARNING:", message)
    result = run_apex(data, "greenfield")
    print(result.occ_1st_unit_per_kwe, result.modes.mode1_lcoe_std)
 
-``read_accert_occ`` and ``accert_overrides`` are also available for when you
+``accert_overrides`` returns just the ``overrides`` entries, for when you
 build the APEX ``ScenarioInput`` yourself.

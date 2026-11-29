@@ -73,7 +73,7 @@ turns a plant cost into LCOE and PPA prices. APEX needs Python 3.11 or newer.
 ```bash
 python -m pip install -e src/APEX
 python src/apex_bridge.py -i tutorial/accert/AP1000.son \
-    --scenario tutorial/apex/AP1000.apex.json --run greenfield
+    --scenario tutorial/apex/AP1000.apex.json --run
 ```
 
 APEX has its own tests: `cd src/APEX && python -m pytest`.

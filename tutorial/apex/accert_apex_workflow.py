@@ -14,7 +14,14 @@ SRC = REPO_ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from apex_bridge import build_apex_input, print_result, run_accert, run_apex
+from apex_bridge import (
+    build_apex_input,
+    check_scenario,
+    print_result,
+    read_accert_occ,
+    run_accert,
+    run_apex,
+)
 
 
 def main():
@@ -28,6 +35,9 @@ def main():
         post_csv = run_accert(REPO_ROOT / "tutorial" / "accert" / "AP1000.son", output_dir)
 
     data = build_apex_input(post_csv, here / "AP1000.apex.json")
+    electric_mw = read_accert_occ(post_csv)["electric_mw"]
+    for message in check_scenario(data, "greenfield", electric_mw):
+        print(f"WARNING: {message}")
     with open(output_dir / "apex_input.json", "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
 
