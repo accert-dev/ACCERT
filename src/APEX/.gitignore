@@ -1,9 +1,3 @@
-# ==========================================================================
-# .gitignore  —  a list of file patterns git should NEVER track/commit.
-# Anything matching a line here stays on your machine only.
-# ==========================================================================
-
-# --- Python bytecode / caches ---
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -14,29 +8,20 @@ dist/
 .coverage
 htmlcov/
 
-# --- Virtual environments (never commit these; they are machine-specific) ---
 .venv/
 venv/
 env/
 
-# --- APEX generated Excel outputs (regenerated from code; do not commit) ---
-# EXCEPTION: the reference "golden" workbooks under test/golden/ ARE tracked,
-# because the parity tests diff against them. The '!' line re-includes them.
+# workbooks are generated; golden files for parity tests are kept
 *.xlsx
 !test/golden/*.xlsx
 
-# --- Sphinx build output ---
-docs/build/
-docs/source/reference/_autosummary/
-
-# --- OS / editor noise ---
 .DS_Store
 .vscode/
 .idea/
 *.swp
-docs/source/_autosummary/
 
-# --- LaTeX build products ---
+# LaTeX build products
 docs/manual/*.aux
 docs/manual/*.fdb_latexmk
 docs/manual/*.fls

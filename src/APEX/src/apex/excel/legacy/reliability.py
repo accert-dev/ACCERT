@@ -651,7 +651,7 @@ for c in [col_dwn, col_act, col_up]:
                           output_val_fmt_res)
     col_index += 1
 
-# FIX Bug 2: Active Units = Total - Offline refueling (row sens_start_row + 5)
+# Active Units = Total - Offline refueling (row sens_start_row + 5)
 col_index = sens_start_col + 1
 for c in [col_dwn, col_act, col_up]:
     act_f = (
@@ -674,7 +674,7 @@ for c in [col_dwn, col_act, col_up]:
     col_index += 1
 
 # Assessed Reliability (row sens_start_row + 7)
-# FIX: Uses Active Units (after refueling), not Total Units
+# Uses Active Units (after refueling), not Total Units
 col_index = sens_start_col + 1
 for c in [col_dwn, col_act, col_up]:
     active_ref = f'{c}{sens_start_row + 6}'  # Active Units excl. refuel
@@ -874,7 +874,7 @@ for i in range(6):
         row, 1,
         f'=MAX({base_needed_ref} + A{r_idx}, $B$15)', calc_row_fmt
     )
-    # FIX Bug 3: Offline = max simultaneous refueling under strict schedule
+    # Offline = max simultaneous refueling under strict schedule
     ws_calc.write_formula(
         row, 2,
         f'=CEILING(B{r_idx}*$B$7/$B$6, 1)', calc_row_fmt

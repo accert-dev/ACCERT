@@ -919,7 +919,7 @@ def create_ppa_tool():
     ws.write_formula(r, 1, f'={b_m3_gross}-{b_m3_exp_rev}', mill_fmt); r += 1
     b_m3_net_fix = f'B{r}'
 
-    # FIX: b_m3_net_fix defined above, b_m3_net_lev assigned after write
+    # b_m3_net_fix is defined above; b_m3_net_lev is assigned after the write
     ws.write(r, 0, 'Net Levelized Fixed ($/MWh)', calc_fmt)
     ws.write_formula(r, 1, f'={b_m3_net_fix}/{b_m3_dc_cons}', currency_calc_fmt); r += 1
     b_m3_net_lev = f'B{r}'
@@ -946,7 +946,7 @@ def create_ppa_tool():
     ws.write(r, 3, 'Pulled from DCF B13 — includes RV credit via row 87.', note_fmt); r += 1
     b_m3_eff = f'B{r}'
 
-    # FIX: IT phased price = phased PPA / IT share
+    # IT phased price = phased PPA / IT share
     ws.write(r, 0, 'MODE 3 EFFECTIVE PPA ($/MWh-IT) (Phased)', phased_result_fmt)
     ws.write_formula(r, 1, f'={b_m3_eff}/{b_it_share_cell}', phased_result_fmt); r += 1
     b_m3_it_phased_price = f'B{r}'
@@ -1100,7 +1100,7 @@ def create_ppa_tool():
     ws_cf.write('A24', 'Contracted Gen M2 (MWh) [60 Yr]',     sub_header_fmt)
     ws_cf.write('A25', 'Export/Backup Settlement M3 ($, signed) [60 Yr]', sub_header_fmt)
     ws_cf.write('A26', 'DC Cons M3 (MWh) [60 Yr]',            sub_header_fmt)
-    # FIX #1:A27 label was missing — added here
+    # A27 label
     ws_cf.write('A27', 'PPA Revenue (effective LCOE) ($)',     sub_header_fmt)
     ws_cf.write('A28', 'UNIT START YEARS Matrix',              header_fmt)
     ws_cf.write('B28', 'Unit OCC ($/kWe)',                     header_fmt)
@@ -1621,7 +1621,7 @@ def create_ppa_tool():
     _gen_m2  = f'({b_m2_tot_mw}*8760*{b_cf_cell})'
     _occ_all_at_once_base = f'(({b_occ_1st_cell}*{m_all}+{b_gcc_cell})*{b_total_cap_cell}*1000)'
 
-    # FIX #2: Use the correct Greenfield RV template (TCI_kwe * rv_pct * fcr / (1+wacc)^tau * cap / gen)
+    # Greenfield RV template (TCI_kwe * rv_pct * fcr / (1+wacc)^tau * cap / gen)
     _tci_kwe = b_tci_kwe_all_at_once_cell
     _rv_ppa = (
         f'=IF({b_rv_pct_cell}=0,0,'

@@ -1,10 +1,6 @@
-"""Shared pytest fixtures/helpers.
+"""Shared fixtures and helpers.
 
-conftest.py is auto-discovered by pytest; anything defined here is available to
-all tests without importing. We add src/ to sys.path so tests import the package
-even without `pip install` (mirrors ACCERT's conftest pattern), and provide a
-default ScenarioInput fixture and an Excel-cell comparison helper for the future
-golden-file parity tests.
+src/ is added to sys.path so the tests run without installing the package.
 """
 
 from __future__ import annotations

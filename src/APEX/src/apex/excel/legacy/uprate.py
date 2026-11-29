@@ -1135,7 +1135,6 @@ def create_uprate():
     r += 1
 
     # --- Row: VOM (USD2025/MWh) ---
-    # FIXED: Extracted the duplicate copy-paste row block that was here
     ws.write(r, 0, "VOM (USD2025/MWh)", strategy_label_fmt)
     vom_strat_cells = []
 
@@ -2401,7 +2400,7 @@ def create_uprate():
             yr = col - 1
             ws_cf.write(13, col, yr, input_center_fmt)
 
-            # ADDED DIV/0 PROTECTION: Check if unit count is 0 before dividing
+            # avoid dividing by zero when the unit count is 0
             unit_gen = f'IF({s1_bn}=0,0,({ref_gen}/{s1_bn}))'
             unit_fom = f'IF({s1_bn}=0,0,({ref_fom}/{s1_bn}))'
 

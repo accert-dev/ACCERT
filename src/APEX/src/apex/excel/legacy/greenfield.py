@@ -509,7 +509,7 @@ def create_ppa_tool():
     cff_10yr = f'(0.02*{ai(0)} + 0.06*{ai(1)} + 0.10*{ai(2)} + 0.14*{ai(3)} + 0.14*{ai(4)} + 0.15*{ai(5)} + 0.14*{ai(6)} + 0.12*{ai(7)} + 0.08*{ai(8)} + 0.05*{ai(9)})'
 
     ws.write(r, 0, 'Construction Finance Factor (CFF)', calc_fmt)
-    # FIX 2: 11 closing parentheses for 10 nested IFs
+    # 10 nested IFs, so 11 closing parentheses
     nested_if_formula = (
         f'=IF({cd}=0, {cff_0yr}, '
         f'IF({cd}=1, {cff_1yr}, '
@@ -771,7 +771,7 @@ def create_ppa_tool():
     b_m3_net_fix = f'B{r}'
     
     ws.write(r, 0, 'Net Levelized Fixed ($/MWh)', calc_fmt)
-    # FIX 1: Use b_m3_net_fix here (b_m3_net_lev hasn't been assigned yet)
+    # b_m3_net_lev is not assigned yet, so use b_m3_net_fix
     ws.write_formula(r, 1, f'={b_m3_net_fix}/{b_m3_dc_cons}', currency_calc_fmt); r += 1
     b_m3_net_lev = f'B{r}'
     
@@ -791,7 +791,7 @@ def create_ppa_tool():
     b_m3_eff = f'B{r}'
     ws.write(r, 0, 'MODE 3 EFFECTIVE PPA ($/MWh-IT) (Phased)', phased_result_fmt)
     
-    # FIX 4: Correct IT phased price calculation
+    # IT phased price
     ws.write_formula(r, 1, f'={b_m3_eff}/{b_it_share_cell}', phased_result_fmt); r += 1
     b_m3_it_phased_price = f'B{r}'
     ws.write(r, 0, 'Target Project IRR (Nominal)', calc_fmt)
@@ -1182,7 +1182,7 @@ def create_ppa_tool():
         chart.set_plotarea({'border': {'color': '#CCCCCC', 'width': 0.75}, 'fill': {'color': '#FAFAFA'}})
         chart.set_size({'width': w, 'height': h})
 
-    # FIX 3: 8 colors matching the 8 modes
+    # one color per mode
     MODE_COLORS_8 = [
         '#1F4E79',  # LCOE
         '#2E75B6',  # LCOE Phased

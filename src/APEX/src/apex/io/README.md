@@ -20,9 +20,9 @@ ACCERT), so it must be deliberate.
 
 ## Where to extend
 
-- New scenario knob → add a field to the relevant dataclass with a sensible default
-  and a one-line comment giving its units and manual section.
-- New output → add a field to `ScenarioResult` (defaulted), so older callers keep
-  working.
+- New input: add a field to the relevant dataclass with a default and a short
+  comment giving its units and manual section.
+- New output: add a field with a default to `ScenarioResult` so older callers
+  keep working.
 
 The full field reference is in the ACCERT docs, `docs/source/user/apex/input.rst`.
