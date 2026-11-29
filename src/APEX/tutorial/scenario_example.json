@@ -1,0 +1,41 @@
+{
+  "technical": {
+    "unit_capacity_mwe": 1000.0,
+    "n_units": 6,
+    "refuel_cycle_months": 18,
+    "refuel_outage_months": 1,
+    "unplanned_outage_frac": 0.02,
+    "project_life_yr": 60,
+    "ppa_duration_yr": 30
+  },
+  "financial": {
+    "debt_share": 0.80,
+    "equity_share": 0.20,
+    "r_debt": 0.075,
+    "r_equity": 0.10,
+    "equity_premium": 0.02,
+    "tax_rate": 0.257,
+    "inflation": 0.025
+  },
+  "tax": {
+    "credit_type": "ITC",
+    "itc_pct": 0.30,
+    "ptc_section": "45U",
+    "macrs_schedule": "auto"
+  },
+  "contracted_power_per_unit_mwe": null,
+  "dc_peak_load_mwe": 6000.0,
+  "cop": 5.2,
+  "dollar_year": "USD2025",
+  "gcc_dollar_per_kwe": 100.0,
+  "construction_duration_years": 7,
+  "phasing_strategy": "One by one",
+  "phasing_interval_months": 12,
+  "apply_multi_unit_saving": true,
+  "occ_assumption": "Conservative",
+  "om_projection": "Conservative",
+  "residual_value_pct": 0.50,
+  "grid_price_per_mwh": 35.0,
+  "dc_cost_of_capital_real": 0.0,
+  "dc_ownership_share": 0.4
+}

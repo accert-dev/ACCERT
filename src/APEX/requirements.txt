@@ -1,0 +1,4 @@
+# Convenience installer for a dev checkout:  pip install -r requirements.txt
+# The authoritative dependency list lives in pyproject.toml; this file just
+# installs the project itself (editable) plus the test extras.
+-e .[test]

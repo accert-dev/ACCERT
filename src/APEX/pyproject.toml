@@ -1,0 +1,96 @@
+# ==========================================================================
+# pyproject.toml  —  the single "identity card" + build recipe for the package
+# --------------------------------------------------------------------------
+# WHAT IS THIS FILE?
+#   TOML = "Tom's Obvious, Minimal Language". A simple key = value config
+#   format (like an .ini file). `pyproject.toml` is the modern standard file
+#   that tells Python packaging tools (pip, build) three things:
+#     1. HOW to build the package        -> [build-system]
+#     2. WHAT the package is (metadata)  -> [project]
+#     3. WHERE the code lives + tool cfg -> [tool.*]
+#   Mirrors ACCERT's own pyproject.toml so APEX slots in later with no surprises.
+# ==========================================================================
+
+[build-system]
+# These are the tools needed to BUILD apex into an installable wheel.
+# setuptools is the classic Python build backend; wheel is the package format.
+requires = ["setuptools>=77.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apex"
+version = "0.1.0"                     # kept in sync with src/apex/version.py
+description = "Argonne Power Purchase Agreement Explorer (APEX): nuclear PPA/LCOE cost model"
+readme = "README.md"
+requires-python = ">=3.11"           # match the ANL/ACCERT toolchain
+license = "Apache-2.0"
+authors = [
+    { name = "So-Bin Cho", email = "chos@anl.gov" },
+    { name = "Adarsh Bafana" },
+    { name = "Nicolas Stauff" },
+]
+keywords = ["nuclear", "LCOE", "PPA", "techno-economic", "APEX", "ACCERT"]
+
+# Runtime dependencies — installed automatically by `pip install apex`.
+dependencies = [
+    "xlsxwriter>=3.1",   # writes the .xlsx workbooks
+    "openpyxl>=3.1",     # reads .xlsx back (used by golden/parity tests)
+    "numpy>=1.26,<2.0",  # numeric core; pinned <2.0 to match ACCERT
+    "pandas>=2.0",       # tabular data handling
+]
+
+[project.optional-dependencies]
+# Installed only when asked for: `pip install -e ".[test]"` etc.
+test = ["pytest>=7.0", "pytest-cov"]
+lint = ["ruff>=0.6"]
+docs = ["sphinx", "pydata_sphinx_theme", "sphinx_design", "myst_parser", "sphinx-autodoc-typehints"]
+# Everything a contributor needs: `pip install -e ".[dev]"`
+dev = ["apex[test,lint,docs]"]
+
+[project.scripts]
+# Creates a terminal command `apex` that calls apex.cli:main after install.
+apex = "apex.cli:main"
+# Standalone reliability workbook generator (separate concern from PPA/LCOE).
+apex-reliability = "apex.reliability.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/accert-dev/ACCERT"
+
+[tool.setuptools.packages.find]
+# "src-layout": the importable code lives under src/, not at the repo root.
+# This is what ACCERT uses and prevents accidental imports of the wrong copy.
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]            # covers test/unit/ recursively
+addopts = "-v --strict-markers"
+# Default import mode ("prepend") is required for `from conftest import ...`
+# in test/conftest.py; do NOT switch to importlib without converting those
+# helpers into fixtures.
+filterwarnings = [
+    # Surface new warnings instead of letting them accumulate unnoticed.
+    "error",
+    # The reliability module intentionally deprecates the Backup/Peaking role
+    # aliases; test_deprecated_aliases_warn_and_map_to_secondary asserts this
+    # warning is raised, so it must not be promoted to an error.
+    "default::DeprecationWarning:apex.reliability.inputs",
+]
+
+[tool.ruff]
+line-length = 90          # the ported reliability modules wrap at ~88-90
+target-version = "py311"  # matches requires-python
+# The vendored generator at src/apex/excel/legacy/reliability.py is a reference
+# implementation kept line-for-line against the original workbook script; it is
+# deliberately NOT restyled.  The recursive glob matches it at any depth.
+extend-exclude = ["**/legacy/**"]
+
+[tool.ruff.lint]
+# Ruff's default rule set: pycodestyle errors (E4/E7/E9) + pyflakes (F).
+# F401 (unused import) is the rule that keeps each commit independently green.
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# Recursive glob: "test/*" would stop matching once files moved to test/unit/.
+"test/**" = [
+    "E501",  # long assertion messages and Excel formula literals
+]
