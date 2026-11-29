@@ -110,12 +110,18 @@ def build_apex_input(post_csv, scenario=None, metric="total_OCC"):
 def import_apex():
     """Import APEX, falling back to the copy under src/APEX."""
     try:
-        import apex
-    except ModuleNotFoundError as err:
-        if err.name != "apex":
-            raise
-        sys.path.insert(0, str(APEX_SRC))
-        import apex
+        try:
+            import apex
+        except ModuleNotFoundError as err:
+            if err.name != "apex":
+                raise
+            sys.path.insert(0, str(APEX_SRC))
+            import apex
+    except (ModuleNotFoundError, TypeError) as err:
+        raise ImportError(
+            f"APEX could not be loaded ({err}). Install it from the ACCERT root "
+            "with: python -m pip install -e src/APEX  (Python 3.11 or newer)"
+        ) from err
     return apex
 
 

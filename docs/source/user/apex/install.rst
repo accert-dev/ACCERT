@@ -30,16 +30,19 @@ which is one minor version above the ACCERT minimum.
 
 3. Install ACCERT and APEX
 
-   From the ACCERT repository root:
+   APEX is a separate Python package. Installing ACCERT does not install
+   it, so it takes one more command. From the ACCERT repository root:
 
    .. code-block:: shell
 
-      $ pip install -e .
-      $ pip install -e src/APEX
+      $ python -m pip install -r requirements.txt     # ACCERT, as in the ACCERT install guide
+      $ python -m pip install -e src/APEX             # APEX
 
-   The editable install puts the ``apex`` package on the path and adds the
-   ``apex`` and ``apex-reliability`` commands. APEX adds ``xlsxwriter`` to
-   the ACCERT dependencies. ``numpy`` is held below 2.0 in both packages.
+   The second command puts the ``apex`` package on the path and adds the
+   ``apex`` and ``apex-reliability`` commands. It only adds ``xlsxwriter``
+   to what ACCERT already installs; ``numpy`` is held below 2.0 in both.
+   With Python 3.10 pip refuses the APEX install, while ACCERT itself still
+   works.
 
 4. Check the install
 
@@ -59,15 +62,12 @@ which is one minor version above the ACCERT minimum.
       $ pip install -e ".[test]"
       $ pytest -q
 
-   The bridge tests run with the normal ACCERT suite:
+   The bridge tests run with the normal ACCERT suite. The ones that need
+   APEX are skipped if it is not installed:
 
    .. code-block:: shell
 
       $ python -m pytest test/test_apex_bridge.py
 
-.. note::
-
-   ``src/apex_bridge.py`` can find APEX in ``src/APEX/src`` without the
-   ``pip install`` step, but ``xlsxwriter``, ``openpyxl``, ``numpy``, and
-   ``pandas`` still have to be installed. Installing APEX as above is the
-   simpler option.
+If ``src/apex_bridge.py`` reports that APEX could not be loaded, step 3 was
+skipped or the Python version is below 3.11.
