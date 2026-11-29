@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- APEX (Argonne Power Purchase Agreement Explorer) under `src/APEX`, with its tests, tutorial inputs, and LaTeX technical manual.
+- `src/apex_bridge.py` to pass the ACCERT total OCC to APEX as an external OCC override, with an AP1000 example in `tutorial/apex`.
+- APEX installation, input, usage, reliability, and coupling pages in the User's Guide.
+
+### Changed
+- pytest now collects only `test/`; the APEX suite runs separately from `src/APEX` in CI.
+
 ## [2.1.0] - 2026-11-05
 
 ### Added

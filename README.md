@@ -64,6 +64,20 @@ python -m pytest -m gui
 python -m pytest -o addopts=""
 ```
 
+## APEX
+
+`src/APEX` contains APEX, the Argonne Power Purchase Agreement Explorer, which
+turns a plant cost into LCOE and PPA prices. APEX needs Python 3.11 or newer.
+`src/apex_bridge.py` passes the ACCERT OCC to APEX:
+
+```bash
+python -m pip install -e src/APEX
+python src/apex_bridge.py -i tutorial/accert/AP1000.son \
+    --scenario tutorial/apex/AP1000.apex.json --run greenfield
+```
+
+APEX has its own tests: `cd src/APEX && python -m pytest`.
+
 ## Documentation
 
 More detailed ACCERT documentation is available at
