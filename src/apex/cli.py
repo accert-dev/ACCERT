@@ -1,4 +1,4 @@
-"""Command-line interface for APEX pricing and Excel tools."""
+"""Command-line interface for APEX pricing."""
 
 from __future__ import annotations
 
@@ -76,15 +76,9 @@ def main(argv: list[str] | None = None) -> int:
             "greenfield",
             "c2n",
             "uprate",
-            "combine",
             "reliability",
-            "excel",
-            "reliability-excel",
         ],
-        help=(
-            "scenario or tool to run; 'excel' and the legacy alias "
-            "'combine' generate the full combined workbook"
-        ),
+        help="scenario or tool to run",
     )
     parser.add_argument(
         "--out",
@@ -124,20 +118,6 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     args = parser.parse_args(effective_argv)
-
-    from apex.version import default_filename
-
-    # Full formula-driven combined workbook.
-    if args.scenario in {"excel", "combine"}:
-        out = args.out or default_filename("Combined")
-        print(f"Wrote {apex.build_combined_excel(out)}")
-        return 0
-
-    # Full formula-driven reliability workbook.
-    if args.scenario == "reliability-excel":
-        out = args.out or default_filename("Reliability")
-        print(f"Wrote {apex.build_reliability_excel(out)}")
-        return 0
 
     inp = _build_inputs(args, args.scenario)
 

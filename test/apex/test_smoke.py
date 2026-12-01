@@ -12,7 +12,7 @@ def test_version_present():
 
 
 def test_public_api_exists():
-    for name in ("run_greenfield", "run_c2n", "run_uprate", "compute_lcoe", "combine"):
+    for name in ("run_greenfield", "run_c2n", "run_uprate", "compute_lcoe", "run_reliability"):
         assert hasattr(apex, name), f"missing public API: {name}"
 
 

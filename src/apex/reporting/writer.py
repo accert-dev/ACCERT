@@ -1,8 +1,7 @@
 """Write concise numeric result workbooks.
 
 This module writes resolved inputs, pricing results, and selected intermediate
-metrics. Full formula-driven workbooks are generated separately by
-``apex.excel``.
+metrics.
 """
 
 from __future__ import annotations

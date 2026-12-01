@@ -9,12 +9,7 @@ offsets the buyer's obligation; the settlement is signed.
 from __future__ import annotations
 
 import math
-import re
 
-import openpyxl
-import pytest
-
-from apex import excel
 from apex.core import lcoe
 
 F_MILLION = 500.0   # annual fixed requirement, million $
@@ -54,30 +49,3 @@ def test_vom_is_billed_on_nuclear_generation_not_dc_consumption():
     e_n, e_dc = 8.0e6, 5.0e6
     vom_effect = _m3(e_n, e_dc, v=V) - _m3(e_n, e_dc, v=0.0)
     assert math.isclose(vom_effect, V * e_n / e_dc, rel_tol=1e-12)
-
-
-def _mode3_b13_formulas(workbook):
-    for ws in workbook.worksheets:
-        label = ws["A13"].value
-        if isinstance(label, str) and label.startswith("Effective PPA (Mode 3)"):
-            yield ws.title, ws["B13"].value
-
-
-@pytest.mark.parametrize(
-    "builder",
-    [excel.build_greenfield_workbook, excel.build_c2n_workbook, excel.build_uprate_workbook],
-)
-def test_excel_b13_uses_full_underwrite_structure(tmp_path, builder):
-    out = tmp_path / "scenario.xlsx"
-    builder(str(out))
-    formulas = list(_mode3_b13_formulas(openpyxl.load_workbook(out, data_only=False)))
-    assert formulas, "no Mode 3 DCF sheet found"
-
-    for title, formula in formulas:
-        f = formula.replace(" ", "")
-        for row in ("C82:DB82", "C85:DB85", "C86:DB86", "C17:DB17"):
-            assert row in f, (title, row)
-        # Positive VOM cost on PPA plant generation inside the numerator ...
-        assert re.search(r"\+[^+\-]*\*NPV\([^)]*C82:DB82\)", f), (title, formula)
-        # ... and no trailing unscaled VOM adder after the DC-consumption divisor.
-        assert f.rstrip(")").endswith("C86:DB86"), (title, formula)

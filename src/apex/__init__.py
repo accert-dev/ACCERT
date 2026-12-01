@@ -10,8 +10,7 @@ wrappers; the heavy math lives in apex.core.
     apex.run_greenfield(ScenarioInput(), "gf.xlsx")   # results workbook
 
 The equation layer is documented in the APEX Technical Documentation; each core
-module cites its section. For the full spreadsheet-identical workbooks, see
-apex.build_combined_excel / apex.build_reliability_excel.
+module cites its section.
 """
 
 from __future__ import annotations
@@ -29,7 +28,6 @@ from apex.io.results import ModeResults, ScenarioResult
 from apex.scenarios import greenfield as _greenfield
 from apex.scenarios import c2n as _c2n
 from apex.scenarios import uprate as _uprate
-from apex.reporting import combine as _combine
 from apex.reliability import ReliabilityInputs, run_reliability
 
 __all__ = [
@@ -47,13 +45,9 @@ __all__ = [
     "run_c2n",
     "run_uprate",
     "compute_lcoe",
-    "combine",
     # reliability (separate concern; emits its own workbook)
     "ReliabilityInputs",
     "run_reliability",
-    # Excel mode (full legacy-identical workbooks)
-    "build_combined_excel",
-    "build_reliability_excel",
 ]
 
 
@@ -89,25 +83,3 @@ def compute_lcoe(inputs: ScenarioInput, scenario: str = "greenfield") -> ModeRes
     if scenario not in wrappers:
         raise ValueError(f"unknown scenario {scenario!r}; choose {list(wrappers)}")
     return wrappers[scenario].compute(inputs)
-
-
-def combine(out_path: str) -> str:
-    """Write the combined workbook (Greenfield + C2N + Uprate + shared ACCERT
-    interface sheet) to out_path and return the path.
-
-    The combined builder always emits all three built-in scenarios; there is no
-    per-project selection. For a single headless scenario use compute_lcoe()."""
-    return _combine.combine_workbooks(out_path)
-
-
-def build_combined_excel(out_path: str) -> str:
-    """Excel mode: write the full combined Greenfield + C2N + Uprate workbook
-    (live formulas, DCF sheets, shared ACCERT interface sheet) to out_path."""
-    from apex import excel
-    return excel.build_combined_workbook(out_path)
-
-
-def build_reliability_excel(out_path: str) -> str:
-    """Excel mode: write the full standalone reliability workbook to out_path."""
-    from apex import excel
-    return excel.build_reliability_workbook(out_path)
