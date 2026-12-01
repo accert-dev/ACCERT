@@ -8,12 +8,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 
 ### Added
-- APEX (Argonne Power Purchase Agreement Explorer) under `src/APEX`, with its tests, tutorial inputs, and LaTeX technical manual.
-- `src/apex_bridge.py` to pass the ACCERT total OCC to APEX as an external OCC override, with an AP1000 example in `tutorial/apex`.
+- APEX (Argonne Power Purchase Agreement Explorer) as the `apex` package in `src/apex`, with its LaTeX technical manual in `src/apex/doc`, tests in `test/apex`, and example inputs in `tutorial/apex`. Earlier APEX history is in `src/apex/CHANGELOG.md`.
+- ACCERT to APEX bridge (`apex.integration.accert`, `accert-apex` command) that passes the ACCERT total OCC to APEX as an external OCC override, with an AP1000 example.
+- `apex` and `apex-reliability` commands.
 - APEX installation, input, usage, reliability, and coupling pages in the User's Guide.
 
 ### Changed
-- pytest now collects only `test/`; the APEX suite runs separately from `src/APEX` in CI.
+- `xlsxwriter` added and `openpyxl` raised to 3.1.5 in the dependencies.
 
 ## [2.1.0] - 2026-11-05
 

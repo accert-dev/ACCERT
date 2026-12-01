@@ -3,8 +3,9 @@
 ACCERT to APEX
 ==============
 
-``src/apex_bridge.py`` takes the OCC that ACCERT calculates and uses it as
-the capital cost in an APEX scenario. It works the same way as the NEcost
+The ``accert-apex`` command (module ``apex.integration.accert``) takes the
+OCC that ACCERT calculates and uses it as the capital cost in an APEX
+scenario. It works the same way as the NEcost
 ``accert_coupling`` block: ACCERT writes its post-process CSV, and the bridge
 reads ``total_OCC`` from the ``value_escalated_dollar_per_kw`` column.
 
@@ -88,21 +89,25 @@ savings turned off.
 Running
 -------
 
-Run ACCERT first, then APEX:
+``accert-apex`` is installed by ``python -m pip install -e .`` (see
+:ref:`apex_install`); ``python -m apex.integration.accert`` with ``src`` on the
+path does the same. Run ACCERT first, then APEX:
 
 .. code-block:: shell
 
-   $ python src/apex_bridge.py -i tutorial/accert/AP1000.son \
+   $ accert-apex -i tutorial/accert/AP1000.son \
        --scenario tutorial/apex/AP1000.apex.json \
        -o apex_input.json --run
 
 ACCERT does not need Workbench here; without ``sonvalidxml`` it reads the
-SON input with its own parser. To start from a post-process CSV you already
+SON input with its own parser. ``-i`` runs ``src/Main.py``, so it needs a
+source checkout; with a plain wheel install, run ACCERT first and use
+``--post-csv``. To start from a post-process CSV you already
 have:
 
 .. code-block:: shell
 
-   $ python src/apex_bridge.py --post-csv AP1000_post_20261110_101500.csv \
+   $ accert-apex --post-csv AP1000_post_20261110_101500.csv \
        --scenario tutorial/apex/AP1000.apex.json \
        -o apex_input.json --run --xlsx AP1000_APEX.xlsx
 
@@ -152,7 +157,7 @@ From Python
 
 .. code-block:: python
 
-   from apex_bridge import build_apex_input, check_scenario, read_accert_occ, run_apex
+   from apex.integration.accert import build_apex_input, check_scenario, read_accert_occ, run_apex
 
    post_csv = "AP1000_post_20261110_101500.csv"
    data = build_apex_input(post_csv, scenario="tutorial/apex/AP1000.apex.json")

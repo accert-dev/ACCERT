@@ -19,7 +19,7 @@ Inputs
 ------
 
 Inputs can come from a JSON file or from command-line flags. The examples
-``src/APEX/tutorial/reliability_example.json`` (Primary) and
+``tutorial/apex/reliability_example.json`` (Primary) and
 ``reliability_example_secondary.json`` (Secondary) contain every field.
 
 .. list-table::
@@ -149,11 +149,11 @@ Examples
 .. code-block:: shell
 
    # from a JSON file
-   $ apex reliability --input src/APEX/tutorial/reliability_example.json --out Reliability.xlsx
+   $ apex reliability --input tutorial/apex/reliability_example.json --out Reliability.xlsx
 
    # Secondary role, worst-month basis, print summary only
    $ apex reliability \
-       --input src/APEX/tutorial/reliability_example_secondary.json \
+       --input tutorial/apex/reliability_example_secondary.json \
        --total-units 9 --max-reserves 8 \
        --recommendation-basis worst_month \
        --summary --no-workbook
@@ -191,29 +191,15 @@ From Python:
 
 Calculation-only functions are in ``apex.reliability.calculator``.
 
-Workbooks
----------
+Workbook
+--------
 
-.. list-table::
-   :header-rows: 1
-   :widths: 40 30 30
+``apex reliability`` and ``apex.run_reliability`` write a workbook with two
+sheets: ``Summary`` (sizing, the selected and recommended fleets, and the
+reserve scenarios) and ``Monthly Profile`` (commissioned, refueling, and
+active units and the reliability for each month). Use ``--no-workbook`` to
+skip it.
 
-   * - Command or function
-     - Calculation
-     - Sheets
-   * - ``apex reliability``, ``apex.run_reliability``
-     - Python
-     - Summary, Monthly Profile
-   * - ``apex reliability-excel``, ``apex.build_reliability_excel``
-     - Excel formulas (legacy layout)
-     - Summary, Availability_Profile
-
-The two paths differ in a few places:
-
-* Python enumerates every nuclear failure state; the legacy formula stops at
-  15 failed units.
-* Python Secondary can use ``diesel_forced_outage_rate``; the legacy workbook
-  always uses fail-to-start.
-* Python compares capacity with a small MW tolerance; the legacy workbook
-  compares directly.
-* Primary keeps whole-reactor deficit steps in both, for compatibility.
+Every nuclear failure state is enumerated, capacity is compared with a small
+MW tolerance, and Primary keeps whole-reactor deficit steps to match the
+original APEX reliability calculator.

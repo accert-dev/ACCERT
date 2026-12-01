@@ -66,18 +66,19 @@ python -m pytest -o addopts=""
 
 ## APEX
 
-`src/APEX` contains APEX, the Argonne Power Purchase Agreement Explorer, which
-turns a plant cost into LCOE and PPA prices. It is installed separately from
-ACCERT and needs Python 3.11 or newer. `src/apex_bridge.py` passes the ACCERT
-OCC to APEX:
+`src/apex` contains APEX, the Argonne Power Purchase Agreement Explorer, which
+turns a plant cost into LCOE and PPA prices. It is installed with ACCERT.
+`pip install -e .` adds the `apex`, `apex-reliability`, and `accert-apex`
+commands; `accert-apex` passes the ACCERT OCC to APEX:
 
 ```bash
-python -m pip install -e src/APEX
-python src/apex_bridge.py -i tutorial/accert/AP1000.son \
+python -m pip install -e .
+accert-apex -i tutorial/accert/AP1000.son \
     --scenario tutorial/apex/AP1000.apex.json --run
 ```
 
-APEX has its own tests: `cd src/APEX && python -m pytest`.
+The APEX tests are in `test/apex` and run with the rest of the suite;
+`python -m pytest -m apex` runs only those.
 
 ## Documentation
 

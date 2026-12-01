@@ -3,10 +3,8 @@
 Running APEX
 ============
 
-APEX can be run from the command line, from Python, or used to write the full
-spreadsheet model. The command line and Python calls use the same numeric
-engine. The formula-driven workbooks are a separate code path kept in step
-with it by regression tests.
+APEX can be run from the command line or from Python; both use the same
+numeric engine.
 
 Scenarios
 ---------
@@ -50,7 +48,7 @@ A first run, starting from the shipped example:
 
 .. code-block:: shell
 
-   $ cp src/APEX/tutorial/scenario_example.json my_scenario.json
+   $ cp tutorial/apex/scenario_example.json my_scenario.json
    $ apex greenfield --input my_scenario.json --out first_run.xlsx
 
 Python
@@ -74,29 +72,10 @@ Python
    )
    modes = apex.compute_lcoe(inp, scenario="greenfield")
 
-``run_*`` returns a ``ScenarioResult`` and writes a summary workbook if
-``out_path`` is given. ``compute_lcoe`` returns only the prices and never
-writes a file.
-
-Spreadsheet model
------------------
-
-To get the original spreadsheet tools with live formulas, DCF sheets, and
-charts:
-
-.. code-block:: shell
-
-   $ apex excel --out APEX_Combined.xlsx
-
-This writes greenfield, C2N, and uprate in one workbook with a shared input
-sheet. Single-scenario workbooks are available from Python:
-
-.. code-block:: python
-
-   from apex import excel
-   excel.build_greenfield_workbook("Greenfield.xlsx")
-   excel.build_c2n_workbook("C2N.xlsx")
-   excel.build_uprate_workbook("Uprate.xlsx")
+``run_*`` returns a ``ScenarioResult``. If ``out_path`` (or ``--out``) is
+given it also writes a one-sheet summary workbook with the resolved inputs,
+the capital and plant metrics, and the prices. ``compute_lcoe`` returns only
+the prices and never writes a file.
 
 Results
 -------
@@ -130,24 +109,8 @@ annual DCF with staggered commissioning (60-year operating life per unit).
 ``capacity_factor``, ``total_cap_mwe``, ``gcc_per_kwe``, ``notes``, and
 ``xlsx_path``. For uprate, ``total_cap_mwe`` is the added capacity only.
 
-.. list-table:: Workbook contents
-   :header-rows: 1
-   :widths: 45 55
-
-   * - Builder
-     - Sheets
-   * - ``build_greenfield_workbook``, ``build_c2n_workbook``
-     - interface, PPA Calculator, Cash Flow DCF
-   * - ``build_uprate_workbook``
-     - the above plus DCF_1U, DCF_2U, DCF_3U, DCF_All
-   * - ``build_combined_workbook`` (``apex excel``)
-     - all three scenarios with one shared interface sheet
-
-The PPA Calculator sheet holds the resolved inputs and the headline prices.
-The Cash Flow DCF sheet holds the year-by-year levelization.
-
 .. note::
 
-   The tests check workbook structure and formula text with ``openpyxl``,
-   which does not evaluate formulas. Agreement with the legacy workbooks is
-   regression protection, not an independent check of the ATB equations.
+   The parity tests in ``test/apex/integration`` lock the engine to values
+   from the original APEX spreadsheets. That is regression protection, not
+   an independent check of the ATB equations.

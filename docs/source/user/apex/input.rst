@@ -5,10 +5,10 @@ Preparing APEX Input
 
 An APEX scenario is a JSON file. Every field has a default, so the file only
 needs the values that differ from the base case. Field names and defaults
-come from ``src/APEX/src/apex/io/inputs.py``, which is the reference if this
+come from ``src/apex/io/inputs.py``, which is the reference if this
 page and the code ever disagree.
 
-A complete example is ``src/APEX/tutorial/scenario_example.json``. A shorter
+A complete example is ``tutorial/apex/scenario_example.json``. A shorter
 one:
 
 .. code-block:: json
@@ -30,6 +30,10 @@ When you run ``apex greenfield``, ``apex c2n``, or ``apex uprate`` with
 ``ScenarioInput()`` defaults listed below. For example, the greenfield
 defaults are six 1000 MWe units built one by one with a 30% ITC, and the C2N
 defaults are three 330 MWe units with a 40% ITC and no grid connection cost.
+
+Inputs are checked when the scenario is built. A value out of range (for
+example ``itc_pct`` above 1) or a choice that is not in the lists below stops
+the run with a ``ValueError`` naming the field.
 
 The manual section for each group is given in brackets.
 
@@ -263,7 +267,7 @@ value in place of its own estimate. This is how ACCERT results enter APEX.
    * - ``contingency_pct``
      - stored for reference only; not applied
    * - ``source_label``
-     - text tag shown in the workbook, default ``"ACCERT"``
+     - text label for where the values came from, default ``"ACCERT"``
 
 .. code-block:: json
 
@@ -273,8 +277,7 @@ value in place of its own estimate. This is how ACCERT results enter APEX.
      "source_label": "ACCERT AP1000"
    }
 
-When ``fom`` is overridden, the total O&M shown in the workbook is
-back-calculated as
+When ``fom`` is overridden, APEX back-calculates its estimated total O&M as
 
 .. math::
 

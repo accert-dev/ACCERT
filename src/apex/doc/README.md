@@ -17,29 +17,29 @@ version and revision are recorded inside the document and in
 A TeX distribution containing `latexmk`, `pdflatex`, TikZ, PGFPlots,
 and the packages imported by the manual is required.
 
-From `src/APEX` (or use `make -C src/APEX/docs/manual pdf` from the ACCERT root):
+From the ACCERT repository root:
 
 ```bash
-make -C docs/manual pdf
+make -C src/apex/doc pdf
 ```
 
 The generated file is:
 
 ```text
-docs/manual/APEX_manual_ANL.pdf
+src/apex/doc/APEX_manual_ANL.pdf
 ```
 
 Clean temporary files with:
 
 ```bash
-make -C docs/manual clean
+make -C src/apex/doc clean
 ```
 
 ## Synchronization policy
 
 A change to an APEX equation, assumption, default, or model behavior must
-update all affected implementation paths, the LaTeX manual, relevant
-regression tests, and `CHANGELOG.md` in the same pull request.
+update the code under `src/apex`, the LaTeX manual, the tests under
+`test/apex`, and the ACCERT `CHANGELOG.md` in the same pull request.
 
 The LaTeX source is authoritative. The PDF is not kept in the repository;
 build it with the command above.

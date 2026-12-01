@@ -11,11 +11,12 @@ for multi-unit supply reliability.
 
 ACCERT answers what the plant costs to build. APEX takes that cost and
 answers what price it implies. The two are linked through
-``src/apex_bridge.py``, which reads ACCERT's OCC post-process output and
-writes it into an APEX input (see :ref:`apex_coupling`).
+``apex.integration.accert`` (the ``accert-apex`` command), which reads ACCERT's
+OCC post-process output and writes it into an APEX input (see
+:ref:`apex_coupling`).
 
-The APEX source is in ``src/APEX``. Its own tests, tutorial inputs, and the
-LaTeX technical manual are kept there.
+APEX is part of the ACCERT package. The code is in ``src/apex``, the tests in
+``test/apex``, and the example inputs in ``tutorial/apex``.
 
 .. toctree::
    :maxdepth: 1
@@ -31,14 +32,13 @@ Technical manual
 
 The equations behind every APEX quantity are documented in the APEX
 Technical Documentation, https://doi.org/10.2172/3915551. The LaTeX source is
-`src/APEX/docs/manual/APEX_manual_ANL.tex
-<https://github.com/accert-dev/ACCERT/blob/main/src/APEX/docs/manual/APEX_manual_ANL.tex>`_.
+`src/apex/doc/APEX_manual_ANL.tex
+<https://github.com/accert-dev/ACCERT/blob/main/src/apex/doc/APEX_manual_ANL.tex>`_.
 To build the PDF you need a TeX distribution with ``latexmk``:
 
 .. code-block:: shell
 
-   $ make -C src/APEX/docs/manual pdf
+   $ make -C src/apex/doc pdf
 
 A change to an APEX equation, default, or model behavior should update the
-code, the manual, the regression tests, and ``src/APEX/CHANGELOG.md`` in the
-same pull request.
+code, the manual, the tests, and ``CHANGELOG.md`` in the same pull request.
