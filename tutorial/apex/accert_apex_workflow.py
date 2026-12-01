@@ -14,7 +14,7 @@ SRC = REPO_ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from apex_bridge import (
+from apex.integration.accert import (
     build_apex_input,
     check_scenario,
     print_result,

@@ -46,6 +46,7 @@ Homepage = "https://github.com/accert-dev/ACCERT"
 [project.scripts]
 apex = "apex.cli:main"
 apex-reliability = "apex.reliability.cli:main"
+accert-apex = "apex.integration.accert:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

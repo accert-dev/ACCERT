@@ -1,4 +1,3 @@
-import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -11,23 +10,19 @@ pytestmark = pytest.mark.workflow
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
-from apex_bridge import (
+import apex
+from apex.integration import accert as bridge
+from apex.integration.accert import (
     accert_overrides,
     build_apex_input,
     check_scenario,
-    import_apex,
     main,
     read_accert_occ,
     run_apex,
 )
+from apex.io.config import scenario_from_dict
 
 AP1000_SCENARIO = PROJECT_ROOT / "tutorial" / "apex" / "AP1000.apex.json"
-
-needs_apex = pytest.mark.skipif(
-    importlib.util.find_spec("xlsxwriter") is None,
-    reason="APEX dependencies are not installed",
-)
-
 
 def _write_post_csv(path, occ_per_kw=7395.07, year=2025, electric_mw=2234.0):
     """Write a post-process CSV with the same columns ACCERT writes."""
@@ -121,7 +116,6 @@ def test_xlsx_needs_run(post_csv):
         main(["--post-csv", str(post_csv), "--xlsx", "out.xlsx"])
 
 
-@needs_apex
 def test_cli_writes_apex_input(tmp_path, post_csv, capsys):
     out = tmp_path / "apex_input.json"
 
@@ -134,12 +128,7 @@ def test_cli_writes_apex_input(tmp_path, post_csv, capsys):
     assert "WARNING" not in printed
 
 
-@needs_apex
 def test_apex_uses_accert_occ(post_csv):
-    import_apex()
-    import apex
-    from apex.io.config import scenario_from_dict
-
     data = build_apex_input(post_csv, AP1000_SCENARIO)
     coupled = run_apex(data, "greenfield")
     baseline = apex.run_greenfield(
@@ -151,20 +140,17 @@ def test_apex_uses_accert_occ(post_csv):
     assert coupled.modes.mode1_lcoe_std > baseline.modes.mode1_lcoe_std > 0
 
 
-@needs_apex
 def test_tutorial_scenario_has_no_warnings(post_csv):
     data = build_apex_input(post_csv, AP1000_SCENARIO)
     assert check_scenario(data, "greenfield", 2234.0) == []
 
 
-@needs_apex
 def test_other_apex_dollar_year_is_rejected(tmp_path, post_csv):
     data = build_apex_input(post_csv, _scenario(tmp_path, dollar_year="USD2022"))
     with pytest.raises(ValueError, match="USD2022"):
         check_scenario(data, "greenfield", 2234.0)
 
 
-@needs_apex
 def test_warns_when_apex_reduces_whole_site_occ(tmp_path, post_csv):
     data = build_apex_input(post_csv, _scenario(tmp_path, apply_multi_unit_saving=True))
     warnings = check_scenario(data, "greenfield", 2234.0)
@@ -172,7 +158,6 @@ def test_warns_when_apex_reduces_whole_site_occ(tmp_path, post_csv):
     assert "whole 2,234 MWe site" in warnings[0]
 
 
-@needs_apex
 def test_warns_when_phasing_applies_learning(tmp_path, post_csv):
     data = build_apex_input(post_csv, _scenario(tmp_path, phasing_strategy="One by one"))
     warnings = check_scenario(data, "greenfield", 2234.0)
@@ -180,14 +165,12 @@ def test_warns_when_phasing_applies_learning(tmp_path, post_csv):
     assert "lowers the average OCC from 7,395.07 to 7,095.6" in warnings[0]
 
 
-@needs_apex
 def test_no_warning_when_accert_costed_one_unit(tmp_path):
     post_csv = _write_post_csv(tmp_path / "p.csv", electric_mw=1117.0)
     data = build_apex_input(post_csv, _scenario(tmp_path, apply_multi_unit_saving=True))
     assert check_scenario(data, "greenfield", 1117.0) == []
 
 
-@needs_apex
 def test_warns_on_capacity_mismatch(tmp_path, post_csv):
     scenario = _scenario(tmp_path, technical={"unit_capacity_mwe": 300.0, "n_units": 4})
     data = build_apex_input(post_csv, scenario)
@@ -196,8 +179,18 @@ def test_warns_on_capacity_mismatch(tmp_path, post_csv):
     assert "4 x 300 MWe" in warnings[0]
 
 
-@needs_apex
 def test_warns_for_uprate(post_csv):
     data = build_apex_input(post_csv)
     warnings = check_scenario(data, "uprate", 2234.0)
     assert any("added capacity" in w for w in warnings)
+
+
+def test_run_accert_without_source_checkout(tmp_path, monkeypatch):
+    monkeypatch.setattr(bridge, "ACCERT_MAIN", tmp_path / "missing" / "Main.py")
+    with pytest.raises(FileNotFoundError, match="--post-csv"):
+        bridge.run_accert(tmp_path / "AP1000.son", tmp_path)
+
+
+def test_bridge_finds_accert_main():
+    assert bridge.ACCERT_MAIN == PROJECT_ROOT / "src" / "Main.py"
+    assert bridge.ACCERT_MAIN.exists()
