@@ -8,7 +8,7 @@ from pathlib import Path
 import apex
 from apex.io.config import scenario_from_dict, load_scenario, save_scenario
 
-TUTORIAL = Path(__file__).resolve().parents[2] / "tutorial" / "scenario_example.json"
+TUTORIAL = Path(__file__).resolve().parents[3] / "tutorial" / "apex" / "scenario_example.json"
 
 
 def test_scenario_from_dict_nested_and_overrides():
@@ -40,8 +40,8 @@ def test_tutorial_example_loads_and_runs():
     assert abs(r.tci_all_at_once_per_kwe - 8356.68) < 2.0
 
 
-RELIABILITY_TUTORIAL = (Path(__file__).resolve().parents[2]
-                        / "tutorial" / "reliability_example.json")
+RELIABILITY_TUTORIAL = (Path(__file__).resolve().parents[3]
+                        / "tutorial" / "apex" / "reliability_example.json")
 
 
 def test_reliability_loader_and_round_trip(tmp_path):

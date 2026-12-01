@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
+import pytest
+
 from apex.core import constants as C
-from conftest import assert_close
 
 
 def test_macrs_15yr_sums_to_one():
-    assert_close(sum(C.MACRS_15YR), 1.0, rtol=1e-9)
+    assert sum(C.MACRS_15YR) == pytest.approx(1.0, rel=1e-9)
     assert len(C.MACRS_15YR) == 16
 
 
 def test_macrs_5yr_sums_to_one():
-    assert_close(sum(C.MACRS_5YR), 1.0, rtol=1e-9)
+    assert sum(C.MACRS_5YR) == pytest.approx(1.0, rel=1e-9)
     assert len(C.MACRS_5YR) == 6
 
 

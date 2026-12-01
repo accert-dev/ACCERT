@@ -39,17 +39,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e .
-          python -m pip install -e src/APEX
           python -m pip install pytest build twine
 
       - name: Run tests
         env:
           ACCERT_SONVALIDXML: /missing/sonvalidxml
         run: python -m pytest
-
-      - name: Run APEX tests
-        working-directory: src/APEX
-        run: python -m pytest -q
 
       - name: Build package
         run: python -m build

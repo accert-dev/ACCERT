@@ -27,3 +27,18 @@ docs/source/reference/main/
 docs/source/reference/utility/
 docs/source/reference/database.rst
 docs/source/reference/database/
+*.egg-info/
+/build/
+/dist/
+
+# APEX manual LaTeX build products
+src/apex/doc/*.aux
+src/apex/doc/*.fdb_latexmk
+src/apex/doc/*.fls
+src/apex/doc/*.lof
+src/apex/doc/*.log
+src/apex/doc/*.lot
+src/apex/doc/*.out
+src/apex/doc/*.synctex.gz
+src/apex/doc/*.toc
+src/apex/doc/*.pdf

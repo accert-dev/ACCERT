@@ -6,7 +6,7 @@ import pytest
 
 from apex.reliability import ReliabilityInputs
 from apex.reliability import calculator as calc
-TUTORIAL_DIR = Path(__file__).resolve().parents[2] / "tutorial"
+TUTORIAL_DIR = Path(__file__).resolve().parents[3] / "tutorial" / "apex"
 
 def secondary(**kw) -> ReliabilityInputs:
     base = dict(nuclear_role="Secondary", peak_demand_mw=1000, reactor_size_mw=100,
