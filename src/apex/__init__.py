@@ -1,8 +1,7 @@
 """APEX - Argonne Power Purchase Agreement Explorer.
 
-Top-level public API. These five functions are the stable surface that user
-scripts, the coupling agent, and ACCERT call. They delegate to the scenario
-wrappers; the heavy math lives in apex.core.
+Public API used by scripts and by ACCERT. The functions below delegate to the
+scenario wrappers; the equations live in apex.core.
 
     import apex
     from apex.io import ScenarioInput

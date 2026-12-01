@@ -1,7 +1,7 @@
 # apex.io - input / output contract
 
-This package defines the **stable surface** callers use to describe a scenario and
-read results. Treat it like a public API.
+This package defines the inputs callers use to describe a scenario and the
+results they read back. Treat it like a public API.
 
 ## What belongs here
 

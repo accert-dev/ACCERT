@@ -5,17 +5,9 @@ Field-to-section map in the APEX Technical Documentation: technical/CF §5.1,
 financial §2.1, tax credits §2.7, dollar year §3.1, residual value §7,
 pricing (grid price, Mankala) §6.
 
-WHY DATACLASSES?
-    A @dataclass is a plain Python class where you just list the fields and
-    Python writes the boilerplate (__init__, __repr__, equality) for you.
-    `frozen=True` makes instances immutable (read-only after creation) so a
-    scenario can't be mutated halfway through a calculation - safer and easier
-    to reason about.
-
-STABILITY RULE (important for ACCERT coupling):
-    Treat these fields like a public API. Add new optional fields freely, but do
-    NOT rename or remove existing ones without bumping apex.__version__'s major
-    number. ACCERT will construct these objects, so a rename there breaks them.
+The dataclasses are frozen so a scenario cannot change during a calculation.
+Treat the fields as a public API: add optional fields freely, but do not rename
+or remove existing ones without bumping the major version in apex/version.py.
 
 Every field notes its corresponding cell in the APEX Excel model (e.g. "B3") so
 you can trace each Python field back to the spreadsheet it replaces.
@@ -23,10 +15,17 @@ you can trace each Python field back to the spreadsheet it replaces.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Literal
 
 UPRATE_STRATEGIES = ("1U", "2U", "3U", "All")
+PHASING_STRATEGIES = ("All at once", "Two-phase", "Three-phase", "One by one")
+OCC_ASSUMPTIONS = ("Moderate", "Conservative")
+OM_PROJECTIONS = ("Moderate", "Conservative", "Advanced")
+CREDIT_TYPES = ("None", "ITC", "PTC")
+PTC_SECTIONS = ("45U", "45Y", "48E")
+MACRS_SCHEDULES = ("auto", "15-year", "5-year")
 
 _UPRATE_STRATEGY_ALIASES = {
     "1u": "1U",
@@ -218,6 +217,31 @@ class TaxCreditInputs:
     # schedule manually (e.g. to reproduce a workbook that applied 15-yr to ITC).
     macrs_schedule: Literal["auto", "15-year", "5-year"] = "auto"
 
+    def __post_init__(self) -> None:
+        if self.credit_type not in CREDIT_TYPES:
+            raise ValueError(
+                f"credit_type must be one of {CREDIT_TYPES}; got {self.credit_type!r}"
+            )
+
+        if not 0 <= self.itc_pct <= 1:
+            raise ValueError(f"itc_pct must be in [0, 1]; got {self.itc_pct!r}")
+
+        if self.ptc_section not in PTC_SECTIONS:
+            raise ValueError(
+                f"ptc_section must be one of {PTC_SECTIONS}; got {self.ptc_section!r}"
+            )
+
+        if self.ptc_dollar_per_mwh < 0:
+            raise ValueError(
+                f"ptc_dollar_per_mwh must be >= 0; got {self.ptc_dollar_per_mwh!r}"
+            )
+
+        if self.macrs_schedule not in MACRS_SCHEDULES:
+            raise ValueError(
+                f"macrs_schedule must be one of {MACRS_SCHEDULES}; "
+                f"got {self.macrs_schedule!r}"
+            )
+
 
 @dataclass(frozen=True)
 class ExternalOverrides:
@@ -250,11 +274,33 @@ class ExternalOverrides:
     contingency_pct: tuple[bool, float] = (False, 0.0)
     source_label: str = "ACCERT"                       # provenance tag (EXT_SOURCE)
 
+    def __post_init__(self) -> None:
+        for name in ("occ", "fom", "vom", "fuel", "gcc", "contingency_pct"):
+            pair = getattr(self, name)
+            if (
+                not isinstance(pair, tuple)
+                or len(pair) != 2
+                or not isinstance(pair[0], bool)
+                or isinstance(pair[1], bool)
+                or not isinstance(pair[1], (int, float))
+            ):
+                raise ValueError(
+                    f"{name} must be an (enabled, value) pair such as "
+                    f"(True, 6200.0); got {pair!r}"
+                )
+            if not math.isfinite(pair[1]) or pair[1] < 0:
+                raise ValueError(
+                    f"{name} value must be a finite number >= 0; got {pair[1]!r}"
+                )
+
+        if not isinstance(self.source_label, str):
+            raise ValueError("source_label must be a string")
+
 
 @dataclass(frozen=True)
 class ScenarioInput:
-    """Top-level scenario. Compose the pieces above; sensible defaults let you
-    override only what differs from a 1000 MWe greenfield base case."""
+    """Top-level scenario. Every field has a default, so only values that differ
+    from the 1000 MWe greenfield base case need to be set."""
     technical: TechnicalInputs = field(default_factory=TechnicalInputs)
     financial: FinancialInputs = field(default_factory=FinancialInputs)
     tax: TaxCreditInputs = field(default_factory=TaxCreditInputs)
@@ -308,6 +354,15 @@ class ScenarioInput:
             raise ValueError(
                 "dollar_year must be USD2022 or USD2025"
             )
+
+        for name, allowed in (
+            ("phasing_strategy", PHASING_STRATEGIES),
+            ("occ_assumption", OCC_ASSUMPTIONS),
+            ("om_projection", OM_PROJECTIONS),
+        ):
+            value = getattr(self, name)
+            if value not in allowed:
+                raise ValueError(f"{name} must be one of {allowed}; got {value!r}")
 
         if (
             not isinstance(self.construction_duration_years, int)

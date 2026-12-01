@@ -7,8 +7,10 @@ import pytest
 from apex.core import occ
 from apex.io.config import scenario_from_dict
 from apex.io.inputs import (
+    ExternalOverrides,
     FinancialInputs,
     ScenarioInput,
+    TaxCreditInputs,
     TechnicalInputs,
 )
 
@@ -133,3 +135,62 @@ def test_even_cff_rejects_invalid_duration(bad_cd):
 
     with pytest.raises(ValueError, match="0 to 10"):
         occ.even_cff(bad_cd, 0.07, 0.257)
+
+
+@pytest.mark.parametrize(
+    "kwargs, field",
+    [
+        ({"itc_pct": 1.2}, "itc_pct"),
+        ({"itc_pct": -0.1}, "itc_pct"),
+        ({"ptc_dollar_per_mwh": -1.0}, "ptc_dollar_per_mwh"),
+        ({"credit_type": "itc"}, "credit_type"),
+        ({"ptc_section": "45X"}, "ptc_section"),
+        ({"macrs_schedule": "7-year"}, "macrs_schedule"),
+    ],
+)
+def test_tax_credit_inputs_are_validated(kwargs, field):
+    with pytest.raises(ValueError, match=field):
+        TaxCreditInputs(**kwargs)
+
+
+def test_tax_credit_bounds_are_inclusive():
+    assert TaxCreditInputs(itc_pct=0.0).itc_pct == 0.0
+    assert TaxCreditInputs(itc_pct=1.0).itc_pct == 1.0
+
+
+@pytest.mark.parametrize(
+    "kwargs, message",
+    [
+        ({"occ": (True, -100.0)}, "occ value"),
+        ({"fom": (True, float("nan"))}, "fom value"),
+        ({"vom": (True,)}, "vom must be an"),
+        ({"fuel": ("yes", 5.0)}, "fuel must be an"),
+        ({"gcc": [True, 50.0]}, "gcc must be an"),
+        ({"source_label": 3}, "source_label"),
+    ],
+)
+def test_external_overrides_are_validated(kwargs, message):
+    with pytest.raises(ValueError, match=message):
+        ExternalOverrides(**kwargs)
+
+
+def test_external_override_zero_fom_is_allowed():
+    assert ExternalOverrides(fom=(True, 0.0)).fom == (True, 0.0)
+
+
+def test_json_lists_become_valid_override_pairs():
+    inp = scenario_from_dict({"overrides": {"occ": [True, 6200.0]}})
+    assert inp.overrides.occ == (True, 6200.0)
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("phasing_strategy", "Two phase"),
+        ("occ_assumption", "Optimistic"),
+        ("om_projection", "moderate"),
+    ],
+)
+def test_scenario_choice_fields_are_validated(field, value):
+    with pytest.raises(ValueError, match=field):
+        ScenarioInput(**{field: value})
