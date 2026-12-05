@@ -1,6 +1,6 @@
 """CLI for the standalone reliability workbook.
 
-    python -m apex.reliability --json tutorial/reliability_example.json --summary
+    python -m apex.reliability --json tutorial/apex/reliability_example.json --summary
     python -m apex.reliability --nuclear-role Secondary --peak-demand-mw 1000 \
         --reactor-size-mw 100 --out Reliability_secondary.xlsx
 """

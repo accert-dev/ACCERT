@@ -5,6 +5,23 @@ All notable changes to APEX are recorded here. Format loosely follows
 
 ## [0.1.0] — unreleased
 
+### Moved into ACCERT
+- APEX is now the `apex` package inside ACCERT (`src/apex`) and is installed
+  with it. It uses ACCERT's pyproject.toml, requirements.txt and Python
+  requirement (3.10 or newer). The tests are in `test/apex`, the examples in
+  `tutorial/apex`, and the manual in `src/apex/doc`. New changes are recorded
+  in the ACCERT `CHANGELOG.md`.
+- The ACCERT bridge is `apex.integration.accert` with an `accert-apex`
+  command.
+- Removed the Excel mode (`apex/excel/`, `build_combined_excel`,
+  `build_reliability_excel`, `combine`, and the `apex excel`,
+  `apex reliability-excel` and `apex combine` commands) together with its
+  tests. The entries below that mention Excel mode or the legacy builders
+  describe the GitLab history only. APEX still writes its summary workbook
+  through `apex.reporting`, and the reliability tool writes its own workbook.
+- The manual moved from `docs/manual/` to `src/apex/doc/`. The GitLab
+  `docs/source/design.md` and `CONTRIBUTING.md` were not brought over.
+
 ### Added 
 - **Core equation layer** (`apex/core/`), all numeric and validated:
   `finance` (WACC trio, CRF, FCR), `macrs` (PVD), `tax_credits` (ProFinFactor,
