@@ -64,6 +64,22 @@ python -m pytest -m gui
 python -m pytest -o addopts=""
 ```
 
+## APEX
+
+`src/apex` contains APEX, the Argonne Power Purchase Agreement Explorer, which
+turns a plant cost into LCOE and PPA prices. It is installed with ACCERT.
+`pip install -e .` adds the `apex`, `apex-reliability`, and `accert-apex`
+commands; `accert-apex` passes the ACCERT OCC to APEX:
+
+```bash
+python -m pip install -e .
+accert-apex -i tutorial/accert/AP1000.son \
+    --scenario tutorial/apex/AP1000.apex.json --run
+```
+
+The APEX tests are in `test/apex` and run with the rest of the suite;
+`python -m pytest -m apex` runs only those.
+
 ## Documentation
 
 More detailed ACCERT documentation is available at
