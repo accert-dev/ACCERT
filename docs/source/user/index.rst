@@ -13,6 +13,7 @@ User's Guide
    output_structure
    build_your_own
    using_necost
+   apex/index
    crt
    iat
    gui_combined

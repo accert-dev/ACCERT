@@ -1,0 +1,30 @@
+{
+  "technical": {
+    "unit_capacity_mwe": 1117.0,
+    "n_units": 2,
+    "refuel_cycle_months": 18,
+    "refuel_outage_months": 1,
+    "unplanned_outage_frac": 0.02,
+    "project_life_yr": 60,
+    "ppa_duration_yr": 30
+  },
+  "financial": {
+    "debt_share": 0.80,
+    "equity_share": 0.20,
+    "r_debt": 0.075,
+    "r_equity": 0.10,
+    "tax_rate": 0.257,
+    "inflation": 0.025
+  },
+  "tax": {
+    "credit_type": "ITC",
+    "itc_pct": 0.30,
+    "macrs_schedule": "auto"
+  },
+  "dc_peak_load_mwe": 2234.0,
+  "dollar_year": "USD2025",
+  "construction_duration_years": 7,
+  "phasing_strategy": "All at once",
+  "apply_multi_unit_saving": false,
+  "om_projection": "Moderate"
+}

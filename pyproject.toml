@@ -16,11 +16,12 @@ dependencies = [
     "configparser",
     "matplotlib",
     "numpy>=1.26,<2.0",
-    "openpyxl",
+    "openpyxl>=3.1.5",
     "pandas",
     "pandoc",
     "prettytable==3.4.0",
     "scipy",
+    "xlsxwriter>=3.1",
 ]
 
 keywords = ["ACCERT"]
@@ -42,12 +43,18 @@ classifiers = [
 [project.urls]
 Homepage = "https://github.com/accert-dev/ACCERT"
 
+[project.scripts]
+apex = "apex.cli:main"
+apex-reliability = "apex.reliability.cli:main"
+accert-apex = "apex.integration.accert:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 addopts = "-m 'not gui and not slow and not regression'"
 markers = [
+    "apex: APEX pricing, reliability, and ACCERT bridge tests under test/apex",
     "core: fast deterministic ACCERT, IAT, CRT, and utility tests",
     "workflow: direct IAT/CRT/ACCERT workflow integration tests",
     "gui: GUI source, server, and browser-facing behavior tests",

@@ -12,6 +12,15 @@ if PROJECT_ROOT not in sys.path:
 if SRC_PATH not in sys.path:
     sys.path.insert(0, SRC_PATH)
 
+APEX_TEST_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "apex")
+
+
+def pytest_collection_modifyitems(config, items):
+    # Mark everything under test/apex so it can be run or skipped with -m apex.
+    for item in items:
+        if str(item.fspath).startswith(APEX_TEST_DIR + os.sep):
+            item.add_marker(pytest.mark.apex)
+
 
 @pytest.fixture
 def input_params_data():

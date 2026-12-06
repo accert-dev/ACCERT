@@ -1,0 +1,17 @@
+{
+  "target_reliability": 0.999820,
+  "grid_reliability": 0.999985,
+  "peak_demand_mw": 1000,
+  "reactor_size_mw": 300,
+  "refueling_cycle_months": 18,
+  "refueling_duration_months": 1,
+  "nuc_forced_outage_rate": 0.02,
+  "grid_import_capacity_mw": 100,
+  "diesel_total_capacity_mw": 100,
+  "diesel_fail_to_start": 0.01,
+  "project_duration_years": 20,
+  "commissioning_interval_months": 1,
+  "first_nuclear_start_year": 1,
+  "starting_nuclear_batch": 1,
+  "nuclear_role": "Primary"
+}

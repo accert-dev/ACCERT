@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- APEX (Argonne Power Purchase Agreement Explorer) as the `apex` package in `src/apex`, with its LaTeX technical manual in `src/apex/doc`, tests in `test/apex`, and example inputs in `tutorial/apex`. Earlier APEX history is in `src/apex/CHANGELOG.md`.
+- ACCERT to APEX bridge (`apex.integration.accert`, `accert-apex` command) that passes the ACCERT total OCC to APEX as an external OCC override, with an AP1000 example.
+- `apex` and `apex-reliability` commands.
+- APEX installation, input, usage, reliability, and coupling pages in the User's Guide.
+
+### Changed
+- `xlsxwriter` added and `openpyxl` raised to 3.1.5 in the dependencies.
+
 ## [2.1.0] - 2026-11-05
 
 ### Added

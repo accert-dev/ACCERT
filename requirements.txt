@@ -1,9 +1,10 @@
 prettytable==3.4.0
 configparser
-openpyxl
+openpyxl>=3.1.5
 pandoc
 pytest
 pandas
 numpy>=1.26,<2.0
 matplotlib
 scipy
+xlsxwriter>=3.1
