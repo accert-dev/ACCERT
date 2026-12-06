@@ -47,7 +47,7 @@ an error when:
   ``USD2025``;
 * APEX's first-unit OCC does not come out equal to the ACCERT value.
 
-It prints a ``WARNING`` line, and still writes the input, when:
+It also stops by default when:
 
 * ACCERT costed the whole site and APEX lowers the average OCC below the
   ACCERT value (the message gives both numbers);
@@ -55,6 +55,10 @@ It prints a ``WARNING`` line, and still writes the input, when:
   total;
 * the APEX scenario is ``uprate``, where the OCC applies to the added
   capacity only.
+
+These conditions materially change the economic basis. If the combination is
+intentional, ``--allow-cost-basis-mismatch`` acknowledges it, prints a
+``WARNING`` line, and allows the bridge to write the input.
 
 A ``NOTE`` line is printed if the APEX scenario already had an OCC override
 that the ACCERT value replaces.
@@ -99,11 +103,11 @@ path does the same. Run ACCERT first, then APEX:
        --scenario tutorial/apex/AP1000.apex.json \
        -o apex_input.json --run
 
-ACCERT does not need Workbench here; without ``sonvalidxml`` it reads the
-SON input with its own parser. ``-i`` runs ``src/Main.py``, so it needs a
-source checkout; with a plain wheel install, run ACCERT first and use
-``--post-csv``. To start from a post-process CSV you already
-have:
+The ``-i`` option preserves ACCERT's normal NEAMS Workbench invocation by
+running ``src/Main.py -i <input>``. It therefore uses the source checkout,
+just like the Workbench build. Without ``sonvalidxml``, ACCERT reads the SON
+input with its own parser. With a plain wheel install, run ACCERT first and
+use ``--post-csv``. To start from a post-process CSV you already have:
 
 .. code-block:: shell
 
@@ -144,6 +148,9 @@ go to the APEX command line:
      - also run APEX and print the OCC and prices
    * - ``--xlsx``
      - APEX results workbook, used with ``--run``
+   * - ``--allow-cost-basis-mismatch``
+     - continue only after explicitly accepting a capacity or OCC-basis
+       mismatch
 
 The tutorial driver does the same in a script:
 

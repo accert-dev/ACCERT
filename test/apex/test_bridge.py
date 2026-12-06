@@ -128,6 +128,32 @@ def test_cli_writes_apex_input(tmp_path, post_csv, capsys):
     assert "WARNING" not in printed
 
 
+def test_cli_requires_explicit_cost_basis_override(tmp_path, post_csv, capsys):
+    scenario = _scenario(tmp_path, apply_multi_unit_saving=True)
+    out = tmp_path / "apex_input.json"
+
+    with pytest.raises(ValueError, match="cost-basis mismatch"):
+        main([
+            "--post-csv",
+            str(post_csv),
+            "--scenario",
+            str(scenario),
+            "-o",
+            str(out),
+        ])
+
+    assert main([
+        "--post-csv",
+        str(post_csv),
+        "--scenario",
+        str(scenario),
+        "-o",
+        str(out),
+        "--allow-cost-basis-mismatch",
+    ]) == 0
+    assert "WARNING: ACCERT costed the whole" in capsys.readouterr().out
+
+
 def test_apex_uses_accert_occ(post_csv):
     data = build_apex_input(post_csv, AP1000_SCENARIO)
     coupled = run_apex(data, "greenfield")
@@ -151,16 +177,35 @@ def test_other_apex_dollar_year_is_rejected(tmp_path, post_csv):
         check_scenario(data, "greenfield", 2234.0)
 
 
-def test_warns_when_apex_reduces_whole_site_occ(tmp_path, post_csv):
+def test_rejects_when_apex_reduces_whole_site_occ(tmp_path, post_csv):
     data = build_apex_input(post_csv, _scenario(tmp_path, apply_multi_unit_saving=True))
-    warnings = check_scenario(data, "greenfield", 2234.0)
+    with pytest.raises(ValueError, match="cost-basis mismatch"):
+        check_scenario(data, "greenfield", 2234.0)
+
+
+def test_allows_whole_site_occ_mismatch_when_explicit(tmp_path, post_csv):
+    data = build_apex_input(post_csv, _scenario(tmp_path, apply_multi_unit_saving=True))
+    warnings = check_scenario(
+        data,
+        "greenfield",
+        2234.0,
+        allow_cost_basis_mismatch=True,
+    )
     assert len(warnings) == 1
     assert "whole 2,234 MWe site" in warnings[0]
 
 
-def test_warns_when_phasing_applies_learning(tmp_path, post_csv):
+def test_rejects_when_phasing_applies_learning(tmp_path, post_csv):
     data = build_apex_input(post_csv, _scenario(tmp_path, phasing_strategy="One by one"))
-    warnings = check_scenario(data, "greenfield", 2234.0)
+    with pytest.raises(ValueError, match="cost-basis mismatch"):
+        check_scenario(data, "greenfield", 2234.0)
+
+    warnings = check_scenario(
+        data,
+        "greenfield",
+        2234.0,
+        allow_cost_basis_mismatch=True,
+    )
     assert len(warnings) == 1
     assert "lowers the average OCC from 7,395.07 to 7,095.6" in warnings[0]
 
@@ -171,17 +216,33 @@ def test_no_warning_when_accert_costed_one_unit(tmp_path):
     assert check_scenario(data, "greenfield", 1117.0) == []
 
 
-def test_warns_on_capacity_mismatch(tmp_path, post_csv):
+def test_rejects_capacity_mismatch_by_default(tmp_path, post_csv):
     scenario = _scenario(tmp_path, technical={"unit_capacity_mwe": 300.0, "n_units": 4})
     data = build_apex_input(post_csv, scenario)
-    warnings = check_scenario(data, "greenfield", 2234.0)
+    with pytest.raises(ValueError, match="cost-basis mismatch"):
+        check_scenario(data, "greenfield", 2234.0)
+
+    warnings = check_scenario(
+        data,
+        "greenfield",
+        2234.0,
+        allow_cost_basis_mismatch=True,
+    )
     assert len(warnings) == 1
     assert "4 x 300 MWe" in warnings[0]
 
 
-def test_warns_for_uprate(post_csv):
+def test_rejects_uprate_cost_basis_by_default(post_csv):
     data = build_apex_input(post_csv)
-    warnings = check_scenario(data, "uprate", 2234.0)
+    with pytest.raises(ValueError, match="cost-basis mismatch"):
+        check_scenario(data, "uprate", 2234.0)
+
+    warnings = check_scenario(
+        data,
+        "uprate",
+        2234.0,
+        allow_cost_basis_mismatch=True,
+    )
     assert any("added capacity" in w for w in warnings)
 
 

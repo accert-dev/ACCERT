@@ -10,4 +10,8 @@ An external OCC is taken as the USD2025 first-unit cost and is not escalated
 again; learning and multi-unit savings still apply to later units. External
 FOM, VOM, fuel, and GCC replace the matching APEX cost components.
 
+Capacity and OCC-basis mismatches stop the bridge by default. Use
+`--allow-cost-basis-mismatch` only after confirming that the scenario's
+incremental, unit, or whole-site cost basis is intentional.
+
 Usage is described in `docs/source/user/apex/accert_coupling.rst`.

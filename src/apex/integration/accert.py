@@ -15,7 +15,8 @@ apex.integration.accert`` does the same)::
 APEX reads an external OCC as USD2025 $/kWe and does not escalate it again,
 so the ACCERT value must be escalated to 2025 (the ACCERT default).
 Before writing the APEX input the bridge checks the combination and stops on
-a dollar-year mismatch; other doubtful cases are printed as warnings.
+dollar-year and cost-basis mismatches. A deliberate cost-basis mismatch must
+be acknowledged with ``--allow-cost-basis-mismatch``.
 """
 
 import argparse
@@ -121,12 +122,19 @@ def _close(a, b):
     return abs(a - b) <= CAPACITY_TOLERANCE * b
 
 
-def check_scenario(data, scenario_type="greenfield", electric_mw=None):
-    """Check an APEX input built by the bridge and return a list of warnings.
+def check_scenario(
+    data,
+    scenario_type="greenfield",
+    electric_mw=None,
+    *,
+    allow_cost_basis_mismatch=False,
+):
+    """Check an APEX input built by the bridge and return acknowledged warnings.
 
     Raises ValueError if the scenario cannot use the ACCERT OCC as given, or
     if APEX does not pick the value up. ``electric_mw`` is the plant size
-    ACCERT used (from ``read_accert_occ``).
+    ACCERT used (from ``read_accert_occ``). Cost-basis mismatches are errors
+    unless ``allow_cost_basis_mismatch`` is explicitly enabled.
     """
     inp = _apex_input(data, scenario_type)
     occ = data["overrides"]["occ"][1]
@@ -149,27 +157,31 @@ def check_scenario(data, scenario_type="greenfield", electric_mw=None):
             "APEX uprate applies the OCC to the added capacity only. The ACCERT "
             "result should be the cost of the uprate, not of the whole plant."
         )
-        return warnings
-
-    unit = inp.technical.unit_capacity_mwe
-    n_units = inp.technical.n_units
-    total = unit * n_units
-    if electric_mw is None:
-        return warnings
-    if n_units > 1 and _close(electric_mw, total):
-        if result.effective_avg_occ_per_kwe < occ * (1 - 1e-9):
+    else:
+        unit = inp.technical.unit_capacity_mwe
+        n_units = inp.technical.n_units
+        total = unit * n_units
+        if electric_mw is not None and n_units > 1 and _close(electric_mw, total):
+            if result.effective_avg_occ_per_kwe < occ * (1 - 1e-9):
+                warnings.append(
+                    f"ACCERT costed the whole {electric_mw:,.0f} MWe site, but APEX lowers "
+                    f"the average OCC from {occ:,.2f} to "
+                    f"{result.effective_avg_occ_per_kwe:,.2f} $/kWe through multi-unit "
+                    "savings or learning. If the ACCERT model already includes these, set "
+                    'apply_multi_unit_saving to false and phasing_strategy to "All at once".'
+                )
+        elif electric_mw is not None and not _close(electric_mw, unit):
             warnings.append(
-                f"ACCERT costed the whole {electric_mw:,.0f} MWe site, but APEX lowers "
-                f"the average OCC from {occ:,.2f} to "
-                f"{result.effective_avg_occ_per_kwe:,.2f} $/kWe through multi-unit "
-                "savings or learning. If the ACCERT model already includes these, set "
-                'apply_multi_unit_saving to false and phasing_strategy to "All at once".'
+                f"ACCERT OCC is based on {electric_mw:,.0f} MWe, but the APEX scenario has "
+                f"{n_units} x {unit:,.0f} MWe. $/kWe changes with plant size, so check "
+                "that the two describe the same plant."
             )
-    elif not _close(electric_mw, unit):
-        warnings.append(
-            f"ACCERT OCC is based on {electric_mw:,.0f} MWe, but the APEX scenario has "
-            f"{n_units} x {unit:,.0f} MWe. $/kWe changes with plant size, so check "
-            "that the two describe the same plant."
+
+    if warnings and not allow_cost_basis_mismatch:
+        raise ValueError(
+            "cost-basis mismatch: "
+            + " ".join(warnings)
+            + " Use --allow-cost-basis-mismatch only after confirming the inputs."
         )
     return warnings
 
@@ -230,6 +242,11 @@ def main(argv=None):
     parser.add_argument("-o", "--output", default="apex_input.json", help="APEX JSON to write")
     parser.add_argument("--run", action="store_true", help="also run APEX and print the prices")
     parser.add_argument("--xlsx", help="APEX results workbook (needs --run)")
+    parser.add_argument(
+        "--allow-cost-basis-mismatch",
+        action="store_true",
+        help="continue after explicitly accepting a capacity or OCC-basis mismatch",
+    )
     args = parser.parse_args(argv)
     if args.xlsx and not args.run:
         parser.error("--xlsx needs --run")
@@ -241,7 +258,12 @@ def main(argv=None):
     accert = read_accert_occ(post_csv, args.metric)
     data = build_apex_input(post_csv, args.scenario, args.metric)
     print(f"ACCERT {args.metric}: {accert['occ']:,.2f} $/kWe (USD{accert['dollar_year']}) from {post_csv}")
-    for message in check_scenario(data, args.type, accert["electric_mw"]):
+    for message in check_scenario(
+        data,
+        args.type,
+        accert["electric_mw"],
+        allow_cost_basis_mismatch=args.allow_cost_basis_mismatch,
+    ):
         print(f"WARNING: {message}")
 
     with open(args.output, "w", encoding="utf-8") as f:

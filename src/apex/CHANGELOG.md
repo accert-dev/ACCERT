@@ -66,6 +66,9 @@ All notable changes to APEX are recorded here. Format loosely follows
 
 
 ### Resolved
+- ACCERT bridge capacity and OCC-basis mismatches now stop by default and
+  require an explicit `--allow-cost-basis-mismatch` acknowledgement.
+- Public numeric inputs reject NaN and infinite values before calculation.
 - **MACRS/ITC treatment** confirmed and corrected: ITC → §48E → 5-yr MACRS (new
   nuclear), per IRA. §45U existing-nuclear PTC → 15-yr; §45Y new-nuclear PTC →
   5-yr. The stale 0907 workbook's 15-yr-for-ITC (71.50) was incorrect; the engine
