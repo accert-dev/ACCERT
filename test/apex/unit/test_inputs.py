@@ -194,3 +194,32 @@ def test_json_lists_become_valid_override_pairs():
 def test_scenario_choice_fields_are_validated(field, value):
     with pytest.raises(ValueError, match=field):
         ScenarioInput(**{field: value})
+
+
+@pytest.mark.parametrize("bad_value", [float("nan"), float("inf"), float("-inf")])
+def test_technical_inputs_reject_non_finite_values(bad_value):
+    with pytest.raises(ValueError, match="unit_capacity_mwe"):
+        TechnicalInputs(unit_capacity_mwe=bad_value)
+
+
+@pytest.mark.parametrize("bad_value", [float("nan"), float("inf"), float("-inf")])
+def test_financial_inputs_reject_non_finite_values(bad_value):
+    with pytest.raises(ValueError, match="r_debt"):
+        FinancialInputs(r_debt=bad_value)
+
+
+@pytest.mark.parametrize("bad_value", [float("nan"), float("inf"), float("-inf")])
+def test_tax_inputs_reject_non_finite_values(bad_value):
+    with pytest.raises(ValueError, match="ptc_dollar_per_mwh"):
+        TaxCreditInputs(ptc_dollar_per_mwh=bad_value)
+
+
+@pytest.mark.parametrize("bad_value", [float("nan"), float("inf"), float("-inf")])
+def test_scenario_inputs_reject_non_finite_values(bad_value):
+    with pytest.raises(ValueError, match="grid_price_per_mwh"):
+        ScenarioInput(grid_price_per_mwh=bad_value)
+
+
+def test_json_input_rejects_non_finite_financial_value():
+    with pytest.raises(ValueError, match="r_debt"):
+        scenario_from_dict({"financial": {"r_debt": float("nan")}})

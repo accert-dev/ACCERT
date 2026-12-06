@@ -22,6 +22,8 @@ from dataclasses import dataclass, fields
 from pathlib import Path
 from typing import Any, Mapping
 
+from apex._validation import require_finite_number
+
 PRIMARY = "Primary"
 SECONDARY = "Secondary"
 
@@ -94,6 +96,13 @@ class ReliabilityInputs:
     # ------------------------------------------------------------------ #
     def __post_init__(self) -> None:
         object.__setattr__(self, "nuclear_role", normalize_role(self.nuclear_role))
+
+        for field in fields(self):
+            if field.name == "nuclear_role":
+                continue
+            value = getattr(self, field.name)
+            if value is not None:
+                require_finite_number(field.name, value)
 
         for name in ("target_reliability", "grid_reliability",
                      "nuc_forced_outage_rate", "diesel_fail_to_start"):

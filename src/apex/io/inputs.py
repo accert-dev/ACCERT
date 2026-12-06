@@ -19,6 +19,8 @@ import math
 from dataclasses import dataclass, field
 from typing import Literal
 
+from apex._validation import require_finite_number
+
 UPRATE_STRATEGIES = ("1U", "2U", "3U", "All")
 PHASING_STRATEGIES = ("All at once", "Two-phase", "Three-phase", "One by one")
 OCC_ASSUMPTIONS = ("Moderate", "Conservative")
@@ -87,6 +89,16 @@ class TechnicalInputs:
     ppa_duration_yr: int = 30             # B12 PPA contract term
 
     def __post_init__(self) -> None:
+        for name in (
+            "unit_capacity_mwe",
+            "refuel_cycle_months",
+            "refuel_outage_months",
+            "unplanned_outage_frac",
+            "project_life_yr",
+            "ppa_duration_yr",
+        ):
+            require_finite_number(name, getattr(self, name))
+
         if self.unit_capacity_mwe <= 0:
             raise ValueError("unit_capacity_mwe must be > 0")
 
@@ -126,6 +138,8 @@ class UprateInputs:
     learning_rate: float = 0.0
 
     def __post_init__(self) -> None:
+        require_finite_number("learning_rate", self.learning_rate)
+
         if self.reactor_type not in {"PWR", "BWR"}:
             raise ValueError(
                 "reactor_type must be 'PWR' or 'BWR'; "
@@ -189,6 +203,7 @@ class FinancialInputs:
             "inflation",
         ):
             value = getattr(self, name)
+            require_finite_number(name, value)
             if value < 0:
                 raise ValueError(
                     f"{name} must be non-negative; got {value!r}"
@@ -218,6 +233,9 @@ class TaxCreditInputs:
     macrs_schedule: Literal["auto", "15-year", "5-year"] = "auto"
 
     def __post_init__(self) -> None:
+        require_finite_number("itc_pct", self.itc_pct)
+        require_finite_number("ptc_dollar_per_mwh", self.ptc_dollar_per_mwh)
+
         if self.credit_type not in CREDIT_TYPES:
             raise ValueError(
                 f"credit_type must be one of {CREDIT_TYPES}; got {self.credit_type!r}"
@@ -350,6 +368,21 @@ class ScenarioInput:
     overrides: ExternalOverrides = field(default_factory=ExternalOverrides)
     
     def __post_init__(self) -> None:
+        for name in (
+            "dc_peak_load_mwe",
+            "cop",
+            "gcc_dollar_per_kwe",
+            "phasing_interval_months",
+            "residual_value_pct",
+            "contracted_power_per_unit_mwe",
+            "grid_price_per_mwh",
+            "dc_cost_of_capital_real",
+            "dc_ownership_share",
+        ):
+            value = getattr(self, name)
+            if value is not None:
+                require_finite_number(name, value)
+
         if self.dollar_year not in {"USD2022", "USD2025"}:
             raise ValueError(
                 "dollar_year must be USD2022 or USD2025"

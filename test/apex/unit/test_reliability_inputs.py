@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from apex.reliability import ReliabilityInputs
 
 
@@ -33,3 +35,29 @@ def test_reliability_input_is_immutable():
     except Exception:
         return
     raise AssertionError("ReliabilityInputs should be frozen/immutable")
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "target_reliability",
+        "grid_reliability",
+        "peak_demand_mw",
+        "reactor_size_mw",
+        "refueling_cycle_months",
+        "refueling_duration_months",
+        "nuc_forced_outage_rate",
+        "grid_import_capacity_mw",
+        "diesel_total_capacity_mw",
+        "diesel_fail_to_start",
+        "diesel_forced_outage_rate",
+        "project_duration_years",
+        "commissioning_interval_months",
+        "first_nuclear_start_year",
+        "starting_nuclear_batch",
+    ],
+)
+@pytest.mark.parametrize("bad_value", [float("nan"), float("inf"), float("-inf")])
+def test_reliability_inputs_reject_non_finite_values(field, bad_value):
+    with pytest.raises(ValueError, match=field):
+        ReliabilityInputs(**{field: bad_value})
