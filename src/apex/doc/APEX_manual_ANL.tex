@@ -2453,6 +2453,183 @@ Row 86 must contain \texttt{MIN(SUMPRODUCT(\ldots)*unit\_capacity, DC\_peak)}.
 
 
 % ============================================================
+\section{Battery Storage (BESS) Price Adder}
+\label{sec:bess}
+% ============================================================
+
+APEX can add the cost of a co-located battery energy storage system (BESS) to
+every pricing mode.  The extension is \textbf{off by default}: with storage
+disabled every adder is zero and all results in this manual are unchanged.
+When enabled, a levelized storage adder $\text{Adder}_{\text{M}m}$ (\$/MWh)
+is added to the price of each mode $m$, in both its standard and its effective
+(phased) form:
+\begin{equation}
+  \text{LCOE}^\text{BESS} = \text{LCOE} + \text{Adder}_\text{M1}, \qquad
+  \text{PPA}_{\text{M}m}^\text{BESS} = \text{PPA}_{\text{M}m} + \text{Adder}_{\text{M}m}
+  \quad (m = 2, 3, 4).
+  \label{eq:bess_total}
+\end{equation}
+The battery is built all at once at the start of the project, so the same
+adder applies to the standard and the effective (phased) price.  All plant
+quantities (installed capacity, generation, contracted and data-center energy,
+WACC, horizons, ownership share, dollar year) are taken from the scenario; only
+the battery-specific inputs in Table~\ref{tab:bess_inputs} are new.
+
+% ------------------------------------------------------------
+\subsection{Inputs}
+% ------------------------------------------------------------
+
+\begin{center}
+\captionof{table}{BESS inputs, defaults, and their names in Python
+(\texttt{StorageInputs}) and on the \texttt{APEX\_ACCERT\_Interface} sheet.}
+\label{tab:bess_inputs}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X c l l}
+\toprule
+Input & Default & Python field & Workbook name \\
+\midrule
+Enable storage & No / \texttt{False} & \texttt{enabled} & \texttt{BESS\_ENABLED} \\
+Battery power as a fraction of installed NPP capacity, $\rho_\text{BESS}$ & 0.20 & \texttt{bess\_power\_frac\_of\_peak} & \texttt{BESS\_POWER\_FRAC} \\
+Battery duration, $h_\text{BESS}$ (h) & 4 & \texttt{bess\_duration\_hr} & \texttt{BESS\_DURATION\_HR} \\
+Energy capital cost, $\text{OCC}_\text{BESS,E}$ (USD2022/kWh) & 391 & \texttt{energy\_cost\_per\_kwh} & \texttt{BESS\_ENERGY\_COST\_KWH} \\
+Power capital cost, $\text{OCC}_\text{BESS,P}$ (USD2022/kW) & 363 & \texttt{power\_cost\_per\_kw} & \texttt{BESS\_POWER\_COST\_KW} \\
+Grid connection cost, $\text{GCC}_\text{BESS}$ (USD2022/kW) & 100 & \texttt{grid\_connection\_cost\_per\_kwe} & \texttt{BESS\_GRID\_CONN\_KW} \\
+Annual fixed O\&M as a fraction of battery overnight cost, $\text{FOM}\%_\text{BESS}$ & 0.025 & \texttt{fom\_fraction\_of\_overnight\_capex} & \texttt{BESS\_FOM\_FRAC} \\
+Battery life (replacement interval), $L_\text{BESS}$ (years) & 15 & \texttt{battery\_life\_years} & \texttt{BESS\_LIFE\_YR} \\
+Storage ITC rate, $\text{ITC}_\text{BESS}$ & 0.30 & \texttt{bess\_itc\_rate} & \texttt{BESS\_ITC\_RATE} \\
+Construction duration, $C_\text{BESS}$ (years), and spend fractions $f_{\text{BESS},y}$ & 1, (1.0) & \texttt{construction\_years}, \ldots & --- \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ------------------------------------------------------------
+\subsection{Battery Capital and O\&M Cost}
+% ------------------------------------------------------------
+
+Battery power is sized as a fraction of the total installed NPP capacity
+($N$ units of capacity $P$; for the Uprate scenario, the incremental uprated
+capacity $P_\text{uprated,total}$ is used instead of $NP$):
+\begin{equation}
+  P_\text{BESS} = \rho_\text{BESS}\, N P \quad [\text{MW}].
+\end{equation}
+Capital costs are given in USD2022 and multiplied by the Cost Vintage
+Multiplier $m_\text{vintage}$ (Eq.~\ref{eq:vintage_mult}).  The overnight cost
+per kW of battery power combines the power and energy components, and the
+total overnight investment, grid connection cost and annual fixed O\&M follow:
+\begin{align}
+  \text{OCC}_\text{BESS} &= \left(\text{OCC}_\text{BESS,P}
+      + h_\text{BESS}\, \text{OCC}_\text{BESS,E}\right) m_\text{vintage}
+      \quad [\$/\text{kW}], \\
+  I_{0,\text{BESS}} &= 1000\, P_\text{BESS}\, \text{OCC}_\text{BESS}
+      \quad [\$], \\
+  \text{FOM}_\text{BESS} &= \text{FOM}\%_\text{BESS} \times I_{0,\text{BESS}}
+      \quad [\$/\text{yr}], \\
+  \text{TCI}_\text{BESS} &= \left(I_{0,\text{BESS}}
+      + 1000\, P_\text{BESS}\, \text{GCC}_\text{BESS}\, m_\text{vintage}\right)
+      \text{CFF}_\text{BESS} \quad [\$].
+\end{align}
+The battery construction finance factor uses the same accumulation as the
+plant (Eqs.~\ref{eq:ai}--\ref{eq:cff}), with the battery's own construction
+duration $C_\text{BESS}$ and spend fractions $f_{\text{BESS},y}$:
+\begin{equation}
+  AI_{\text{BESS},y} = 1 + (1-T)\left[(1+\WACC_\text{nom,con})^{C_\text{BESS}-y-0.5} - 1\right],
+  \qquad
+  \text{CFF}_\text{BESS} = \sum_{y=0}^{C_\text{BESS}-1} f_{\text{BESS},y} \cdot AI_{\text{BESS},y}.
+\end{equation}
+For the default one-year build ($C_\text{BESS} = 1$, $f_{\text{BESS},0} = 1$),
+$\text{CFF}_\text{BESS} = 1 + (1-T)\left[(1+\WACC_\text{nom,con})^{0.5} - 1\right]$.
+
+% ------------------------------------------------------------
+\subsection{Tax Treatment}
+% ------------------------------------------------------------
+
+Storage receives an investment tax credit only (no PTC path) and is depreciated
+on the 5-year MACRS schedule, discounted at the nominal operational WACC as in
+Eq.~\ref{eq:pvd}.  The project finance factor follows Eq.~\ref{eq:profin} with
+the storage ITC rate:
+\begin{equation}
+  \PVD_\text{BESS} = \sum_{y=1}^{6} \frac{d_y}{\bigl(1+\WACC_\text{nom,op}\bigr)^{y}},
+  \qquad
+  \text{ProFinFactor}_\text{BESS} =
+  \frac{1 - T\,\PVD_\text{BESS}\,\bigl(1 - \tfrac{1}{2}\text{ITC}_\text{BESS}\bigr)
+        - \text{ITC}_\text{BESS}}{1-T}.
+\end{equation}
+
+% ------------------------------------------------------------
+\subsection{Levelized Adder per Mode}
+% ------------------------------------------------------------
+
+Over a horizon of $n$ years with annual energy $Q$ (MWh) and real discount
+rate $r$, the battery is (re)installed $K_\text{BESS} = \lceil n / L_\text{BESS} \rceil$
+times, at $t = 0, L_\text{BESS}, 2L_\text{BESS}, \ldots$.  When $n$ is not a
+whole number of battery lives (e.g.\ a 20-year PPA with a 15-year battery),
+the last battery still has $Y_\text{unused} = K_\text{BESS} L_\text{BESS} - n$
+years of life at the end of the horizon.  Those years are credited as a
+residual value equal to the present value, at year $n$, of the battery's
+remaining capital-recovery payments:
+\begin{equation}
+  RV_\text{BESS} = \text{TCI}_\text{BESS}\, \CRF(L_\text{BESS})
+  \sum_{t=1}^{Y_\text{unused}} \frac{1}{(1+r)^{t}} ,
+  \label{eq:bess_rv}
+\end{equation}
+with $\CRF(L_\text{BESS})$ from Eq.~\ref{eq:crf} evaluated at the rate $r$
+($RV_\text{BESS} = 0$ when $n$ is a multiple of $L_\text{BESS}$).  The adder is
+the net present cost divided by the present value of energy:
+\begin{equation}
+  \text{Adder}(n, Q, r) =
+  \frac{\text{ProFinFactor}_\text{BESS} \left( \displaystyle\sum_{k=0}^{K_\text{BESS} - 1}
+        \frac{\text{TCI}_\text{BESS}}{(1+r)^{k L_\text{BESS}}}
+        - \frac{RV_\text{BESS}}{(1+r)^{n}} \right)
+        + \displaystyle\sum_{t=1}^{n} \frac{\text{FOM}_\text{BESS}}{(1+r)^{t}}}
+       {\displaystyle\sum_{t=1}^{n} \frac{Q}{(1+r)^{t}}} .
+  \label{eq:bess_adder}
+\end{equation}
+For every horizon this equals the closed form used in the workbook:
+\begin{equation}
+  \text{Adder}(n, Q, r) =
+  \frac{\text{TCI}_\text{BESS}\, \CRF(L_\text{BESS})\, \text{ProFinFactor}_\text{BESS}
+        + \text{FOM}_\text{BESS}}{Q} .
+  \label{eq:bess_adder_closed}
+\end{equation}
+The four modes use the same horizons, energy bases and discount rates as the
+corresponding plant prices:
+\begin{align}
+  \text{Adder}_\text{M1} &= \text{Adder}\bigl(L,\; E_\text{annual},\; \WACC_\text{real}\bigr), \\
+  \text{Adder}_\text{M2} &= \text{Adder}\bigl(\tau,\; E_\text{contracted},\; \WACC_\text{real}\bigr), \\
+  \text{Adder}_\text{M3} &= \text{Adder}\bigl(\tau,\; E_\text{DC},\; \WACC_\text{real}\bigr), \\
+  \text{Adder}_\text{M4} &= s\, \text{Adder}\bigl(L,\; E_\text{annual},\; \WACC_\text{blended}\bigr)
+                          + (1-s)\, \text{Adder}_\text{M1},
+\end{align}
+where $E_\text{annual}$, $E_\text{contracted}$ and $E_\text{DC}$ are expressed
+in MWh/yr, $s$ is the data-center ownership share and $\WACC_\text{blended}$
+is the Mankala blended rate of Eq.~\ref{eq:m4_wacc}.  For the Mode~4 base
+adder, $\PVD_\text{BESS}$ is evaluated at the blended nominal rate
+$(1+\WACC_\text{blended})(1+i)-1$.
+
+\begin{notebox}[Scope of the storage extension]
+\begin{itemize}[nosep]
+  \item The adder is a cost pass-through: battery dispatch, arbitrage or
+        capacity revenues are not modelled, and battery throughput does not
+        change plant generation.
+  \item A battery with life left at the end of a horizon is credited at its
+        capital-recovery value for the unused years (Eq.~\ref{eq:bess_rv}), so
+        any PPA term can be used (e.g.\ 20 or 25 years with a 15-year battery).
+  \item The adder is implemented identically in the numeric Python engine and
+        in the formula-driven workbooks for all three scenarios (Greenfield,
+        C2N and Uprate); with storage enabled, both give the same prices.
+  \item Reference check (canonical defaults, storage on):
+        Greenfield and Uprate (1U) $\text{Adder}_\text{M1} = \text{Adder}_\text{M2} = 4.78$,
+        $\text{Adder}_\text{M3} = 4.74$, $\text{Adder}_\text{M4} = 4.62$;
+        C2N $\text{Adder}_\text{M1} = 4.68$, $\text{Adder}_\text{M2} = 4.64$,
+        $\text{Adder}_\text{M3} = 4.70$, $\text{Adder}_\text{M4} = 4.52$ \$/MWh.
+        Greenfield and Uprate coincide because the adder depends only on the
+        capacity factor, the data-center-to-capacity ratio and the financing,
+        which are the same in the two canonical cases.
+\end{itemize}
+\end{notebox}
+
+
+% ============================================================
 \section{Pricing Modes: Stakeholders, Use Cases, and Selection}
 \label{sec:usecases}
 % ============================================================
@@ -3754,12 +3931,34 @@ $m_\text{Fuel}$ & Fuel cost adjustment multiplier (uprate) \\
 $m_\text{all}$ & Fleet-average multi-unit saving factor ($\frac{1}{N}\sum_{u=1}^{N} u^{-0.175}$ if enabled, 1 otherwise; Eq.~\ref{eq:m_all}) \\
 
 $\text{O\&M}_\text{site}$ & Capacity-weighted site-average total O\&M (\$/MWh) \\ 
+% -- Battery storage (BESS) price adder (Section~\ref{sec:bess}) --
+$\text{Adder}_{\text{M}m}$ & Levelized battery-storage (BESS) price adder for pricing mode $m$ (\$/MWh; Eq.~\ref{eq:bess_total}) \\
+$P_\text{BESS}$ & Battery power capacity (MW) \\
+$\rho_\text{BESS}$ & Battery power as a fraction of installed NPP capacity \\
+$h_\text{BESS}$ & Battery storage duration (hours) \\
+$\text{OCC}_\text{BESS,P}$,\, $\text{OCC}_\text{BESS,E}$ & Battery power (\$/kW) and energy (\$/kWh) capital costs, USD2022 \\
+$\text{OCC}_\text{BESS}$ & Battery overnight cost per kW of power, vintage-adjusted (\$/kW) \\
+$\text{GCC}_\text{BESS}$ & Battery grid connection cost (\$/kW, USD2022) \\
+$I_{0,\text{BESS}}$ & Battery total overnight investment (\$) \\
+$\text{FOM}\%_\text{BESS}$ & Battery annual fixed O\&M as a fraction of battery overnight cost [--] \\
+$\text{FOM}_\text{BESS}$ & Battery annual fixed O\&M (\$/yr) \\
+$\text{TCI}_\text{BESS}$ & Battery total capital investment, incl.\ grid connection and construction finance (\$) \\
+$C_\text{BESS}$,\, $f_{\text{BESS},y}$ & Battery construction duration (years) and spend fraction in construction year $y+1$ \\
+$\text{CFF}_\text{BESS}$,\, $AI_{\text{BESS},y}$ & Battery construction finance factor and accumulated interest factor \\
+$\PVD_\text{BESS}$ & Present value of battery depreciation (5-year MACRS) \\
+$\text{ITC}_\text{BESS}$ & Storage investment tax credit rate \\
+$\text{ProFinFactor}_\text{BESS}$ & Project finance factor for the battery \\
+$L_\text{BESS}$ & Battery life / replacement interval (years) \\
+$K_\text{BESS}$ & Number of battery installations over a horizon, $\lceil n / L_\text{BESS} \rceil$ \\
+$Y_\text{unused}$ & Years of battery life left at the end of a horizon \\
+$RV_\text{BESS}$ & Residual value of the last battery at the end of a horizon (\$; Eq.~\ref{eq:bess_rv}) \\
 \midrule 
 
 % ── Key Terms ──────────────────────────────────────────────── 
 \rowcolor{anl_light} \multicolumn{2}{l}{\textbf{\textcolor{anl_blue}{Key Terms}}} \\ 
 \midrule 
 \textbf{Bankability} & Ability to secure project debt financing \\ 
+\textbf{BESS} & Battery energy storage system; optional price adder on all pricing modes (Section~\ref{sec:bess}) \\ 
 \textbf{BOAK} & Between First- and Nth-of-a-Kind cost basis \\ 
 \textbf{BTM} & Behind-the-meter configuration \\ 
 \textbf{C2N} & Coal-to-Nuclear conversion scenario \\ 

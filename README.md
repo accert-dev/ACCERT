@@ -77,6 +77,10 @@ accert-apex -i tutorial/accert/AP1000.son \
     --scenario tutorial/apex/AP1000.apex.json --run
 ```
 
+APEX also has an optional battery storage adder (`apex greenfield --bess`)
+and uncertainty and sensitivity tools (`apex uq`, `apex sensitivity`), which
+take a scenario JSON with `--input`.
+
 The APEX tests are in `test/apex` and run with the rest of the suite;
 `python -m pytest -m apex` runs only those.
 

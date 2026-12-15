@@ -107,6 +107,9 @@ Top-level fields
    * - ``overrides``
      - all off
      - external costs, e.g. from ACCERT (see below)
+   * - ``storage``
+     - off
+     - optional battery storage adder (see below) [§8]
 
 The uprate defaults set ``residual_value_pct`` to ``0.0``. Uprate capital is
 added to an existing host plant, so no separate residual value is credited
@@ -284,3 +287,55 @@ When ``fom`` is overridden, APEX back-calculates its estimated total O&M as
    \text{O\&M}_{\text{total}} = \frac{\text{FOM}_{\text{ext}}}{8.760\,\text{CF}} + \text{VOM}
 
 Fuel is not included in that figure.
+
+``storage``
+-----------
+
+Optional battery (BESS) price adder, off by default. See :ref:`apex_storage`
+for what it adds and how to turn it on.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 12 54
+
+   * - Field
+     - Default
+     - Meaning
+   * - ``enabled``
+     - ``false``
+     - ``true`` or ``false`` (a JSON boolean, not a string)
+   * - ``bess_power_frac_of_peak``
+     - ``0.20``
+     - battery power as a fraction of installed capacity (of the uprated
+       capacity for uprate)
+   * - ``bess_duration_hr``
+     - ``4.0``
+     - hours of storage
+   * - ``energy_cost_per_kwh``
+     - ``391.0``
+     - USD2022 $/kWh, escalated 1.1x for ``USD2025``
+   * - ``power_cost_per_kw``
+     - ``363.0``
+     - USD2022 $/kW, escalated 1.1x for ``USD2025``
+   * - ``grid_connection_cost_per_kwe``
+     - ``100.0``
+     - USD2022 $/kW, escalated 1.1x for ``USD2025``
+   * - ``fom_fraction_of_overnight_capex``
+     - ``0.025``
+     - annual fixed O&M as a fraction of the overnight cost
+   * - ``battery_life_years``
+     - ``15``
+     - replacement interval, integer >= 1
+   * - ``bess_itc_rate``
+     - ``0.30``
+     - storage ITC, 0 to 1 (no PTC for storage)
+   * - ``construction_years``
+     - ``1``
+     - build time, integer >= 1
+   * - ``construction_spend_fractions``
+     - ``[1.0]``
+     - one fraction per construction year, adding up to 1
+
+.. code-block:: json
+
+   "storage": {"enabled": true, "bess_duration_hr": 6}

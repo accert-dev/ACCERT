@@ -262,6 +262,104 @@ class TaxCreditInputs:
 
 
 @dataclass(frozen=True)
+class StorageInputs:
+    """Optional BESS (battery) price-adder inputs. OFF by default: when
+    `enabled` is False every mode adder is 0.0 and APEX is unchanged.
+
+    NPP/plant quantities (capacity, CF, generation, contracted/DC energy, WACC,
+    horizons, ownership share) are taken from the resolved scenario - only the
+    storage-specific fields below are new. Costs are USD2022 and are escalated
+    x1.10 automatically when the scenario dollar_year is "USD2025".
+    """
+    enabled: bool = False
+    # Battery power sized as a fraction of TOTAL INSTALLED NPP capacity
+    # (unit_capacity_mwe * n_units). e.g. 0.20 = 1200 MW on a 6000 MW fleet.
+    # Default 0.20 matches the Excel interface (BESS_POWER_FRAC), so enabling
+    # storage gives the same adder in the numeric engine and the workbook.
+    bess_power_frac_of_peak: float = 0.20
+    bess_duration_hr: float = 4.0
+
+    # Cost basis (USD2022; auto x1.10 for USD2025)
+    energy_cost_per_kwh: float = 391.0           # $/kWh usable energy
+    power_cost_per_kw: float = 363.0             # $/kW power
+    grid_connection_cost_per_kwe: float = 100.0  # $/kW interconnection
+    fom_fraction_of_overnight_capex: float = 0.025
+
+    # Battery economics / finance
+    battery_life_years: int = 15                 # replacement vintage interval
+    bess_itc_rate: float = 0.30                  # ITC only; no PTC for storage
+    construction_years: int = 1                  # NREL: 1-yr storage build
+    construction_spend_fractions: tuple[float, ...] = (1.0,)  # 100% spend in year 0
+
+    def __post_init__(self) -> None:
+        # A JSON string such as "false" is truthy, so accept real booleans only.
+        if not isinstance(self.enabled, bool):
+            raise ValueError(
+                f"enabled must be true or false; got {self.enabled!r}"
+            )
+
+        for name in (
+            "bess_power_frac_of_peak",
+            "bess_duration_hr",
+            "energy_cost_per_kwh",
+            "power_cost_per_kw",
+            "grid_connection_cost_per_kwe",
+            "fom_fraction_of_overnight_capex",
+            "bess_itc_rate",
+        ):
+            require_finite_number(name, getattr(self, name))
+
+        for name in (
+            "bess_power_frac_of_peak",
+            "energy_cost_per_kwh",
+            "power_cost_per_kw",
+            "grid_connection_cost_per_kwe",
+            "fom_fraction_of_overnight_capex",
+        ):
+            value = getattr(self, name)
+            if value < 0:
+                raise ValueError(
+                    f"{name} must be non-negative; got {value!r}"
+                )
+
+        if self.bess_duration_hr <= 0:
+            raise ValueError(
+                f"bess_duration_hr must be > 0; got {self.bess_duration_hr!r}"
+            )
+
+        if not 0 <= self.bess_itc_rate <= 1:
+            raise ValueError(
+                f"bess_itc_rate must be in [0, 1]; got {self.bess_itc_rate!r}"
+            )
+
+        for name in ("battery_life_years", "construction_years"):
+            value = getattr(self, name)
+            if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+                raise ValueError(
+                    f"{name} must be an integer >= 1; got {value!r}"
+                )
+
+        fractions = tuple(self.construction_spend_fractions)
+        for fraction in fractions:
+            require_finite_number("construction_spend_fractions", fraction)
+        if len(fractions) != self.construction_years:
+            raise ValueError(
+                "construction_spend_fractions needs one fraction per "
+                f"construction year ({self.construction_years}); "
+                f"got {len(fractions)}"
+            )
+        if any(f < 0 for f in fractions):
+            raise ValueError(
+                "construction_spend_fractions must be non-negative"
+            )
+        if abs(sum(fractions) - 1.0) > 1.0e-9:
+            raise ValueError(
+                "construction_spend_fractions must sum to 1.0; "
+                f"got {sum(fractions)}"
+            )
+
+
+@dataclass(frozen=True)
 class ExternalOverrides:
     """ACCERT and external-coupling cost overrides.
 
@@ -366,6 +464,9 @@ class ScenarioInput:
 
     # External coupling
     overrides: ExternalOverrides = field(default_factory=ExternalOverrides)
+
+    # Optional BESS storage price adder (disabled by default -> APEX unchanged)
+    storage: StorageInputs = field(default_factory=StorageInputs)
     
     def __post_init__(self) -> None:
         for name in (

@@ -22,6 +22,25 @@ All notable changes to APEX are recorded here. Format loosely follows
 - The manual moved from `docs/manual/` to `src/apex/doc/`. The GitLab
   `docs/source/design.md` and `CONTRIBUTING.md` were not brought over.
 
+### Battery storage and uncertainty tools (from GitLab main 4aec08d)
+- Optional battery storage (BESS) price adder on all four modes, off by
+  default (`StorageInputs`, `ScenarioInput.storage`, `core/storage.py`). The
+  battery is sized as a fraction of installed capacity (of the uprated
+  capacity for Uprate), replaced every battery life, and a partly used last
+  battery is credited at its capital-recovery value, so any PPA term works.
+  Turned on with a JSON `"storage"` section, the `--bess*` flags (also on top
+  of `--input`) or `StorageInputs(enabled=True)`. Inputs are checked,
+  including finite values. Equations: manual Section 8.
+- Uncertainty (Monte Carlo) and one-at-a-time sensitivity tools in
+  `apex.analysis`: `apex uq`, `apex sensitivity`, `apex uprate-uq` and
+  `apex uprate-sensitivity`. Greenfield and C2N runs can start from a scenario
+  JSON (`--input`) and write a JSON summary (`--json-out`); from Python use
+  `apex.analysis.run_uq` and `run_sensitivity`. Storage follows the scenario.
+  The Uprate tools use the scoped standalone model (one PWR unit, EPU,
+  100 MWe) and take flags only.
+- The Excel dashboard and the formula workbooks that go with these tools stay
+  in the GitLab APEX repository.
+
 ### Added 
 - **Core equation layer** (`apex/core/`), all numeric and validated:
   `finance` (WACC trio, CRF, FCR), `macrs` (PVD), `tax_credits` (ProFinFactor,
