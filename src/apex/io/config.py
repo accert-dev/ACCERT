@@ -55,6 +55,15 @@ def scenario_from_dict(
         **data.get("uprate", {}),
     )
 
+    # Optional BESS storage section. JSON has no tuple type, so a list of
+    # construction spend fractions is converted back to a tuple.
+    storage_raw = dict(data.get("storage", {}))
+    if isinstance(storage_raw.get("construction_spend_fractions"), list):
+        storage_raw["construction_spend_fractions"] = tuple(
+            storage_raw["construction_spend_fractions"]
+        )
+    storage = replace(base.storage, **storage_raw) if storage_raw else base.storage
+
     override_values = {}
     for name, value in data.get("overrides", {}).items():
         if name == "source_label":
@@ -78,6 +87,7 @@ def scenario_from_dict(
             "tax",
             "uprate",
             "overrides",
+            "storage",
         }
     }
 
@@ -88,6 +98,7 @@ def scenario_from_dict(
         tax=tax,
         overrides=overrides,
         uprate=uprate,
+        storage=storage,
         **top,
     )
 

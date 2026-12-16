@@ -7,7 +7,7 @@ from apex.io.inputs import ScenarioInput
 
 
 def test_version_present():
-    assert apex.__version__ == "0.1.0"
+    assert apex.__version__ == "0.2.0"
     assert "APEX" in apex.MANUAL_REV
 
 

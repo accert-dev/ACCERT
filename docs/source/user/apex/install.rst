@@ -20,7 +20,8 @@ Python version as ACCERT (3.10 or newer).
 
       $ python -m pip install -e .
 
-   This adds three commands: ``apex`` (pricing), ``apex-reliability``, and
+   This adds three commands: ``apex`` (pricing, plus the ``apex uq`` and
+   ``apex sensitivity`` tools), ``apex-reliability``, and
    ``accert-apex`` (the ACCERT to APEX bridge). Scripts that add ``src`` to
    the Python path, like the ones in ``tutorial/apex``, work without this
    step.

@@ -3,7 +3,35 @@
 All notable changes to APEX are recorded here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/). Newest on top.
 
-## [0.1.0] — unreleased
+## [0.2.0] — unreleased
+
+### Manual
+- Technical Documentation updated for the December 2026 OSTI release
+  (`src/apex/doc/APEX_manual_ANL.tex`): describes the Python implementation
+  only (Excel-mode material removed), adds Section 12 on the uncertainty and
+  sensitivity tools, and carries the version number on the title page.
+  `MANUAL_REV` follows it.
+
+### Battery storage and uncertainty tools (from GitLab main 4aec08d)
+- Optional battery storage (BESS) price adder on all four modes, off by
+  default (`StorageInputs`, `ScenarioInput.storage`, `core/storage.py`). The
+  battery is sized as a fraction of installed capacity (of the uprated
+  capacity for Uprate), replaced every battery life, and a partly used last
+  battery is credited at its capital-recovery value, so any PPA term works.
+  Turned on with a JSON `"storage"` section, the `--bess*` flags (also on top
+  of `--input`) or `StorageInputs(enabled=True)`. Inputs are checked,
+  including finite values. Equations: manual Section 8.
+- Uncertainty (Monte Carlo) and one-at-a-time sensitivity tools in
+  `apex.analysis`: `apex uq`, `apex sensitivity`, `apex uprate-uq` and
+  `apex uprate-sensitivity`. Greenfield and C2N runs can start from a scenario
+  JSON (`--input`) and write a JSON summary (`--json-out`); from Python use
+  `apex.analysis.run_uq` and `run_sensitivity`. Storage follows the scenario.
+  The Uprate tools use the scoped standalone model (one PWR unit, EPU,
+  100 MWe) and take flags only.
+- The Excel dashboard and the formula workbooks that go with these tools stay
+  in the GitLab APEX repository.
+
+## [0.1.0] — 2026-12-06 (ACCERT #66, `development` branch)
 
 ### Moved into ACCERT
 - APEX is now the `apex` package inside ACCERT (`src/apex`) and is installed

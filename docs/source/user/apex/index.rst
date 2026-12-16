@@ -6,8 +6,9 @@ APEX
 APEX (Argonne Power Purchase Agreement Explorer) turns a plant cost into an
 electricity price. For a nuclear plant serving a data center it calculates the
 overnight capital cost, the LCOE, and three PPA prices, for greenfield,
-coal-to-nuclear (C2N), and uprate projects. It also includes a separate tool
-for multi-unit supply reliability.
+coal-to-nuclear (C2N), and uprate projects. An optional battery storage adder
+can be added to every price. It also includes uncertainty and sensitivity
+tools and a separate tool for multi-unit supply reliability.
 
 ACCERT answers what the plant costs to build. APEX takes that cost and
 answers what price it implies. The two are linked through
@@ -24,6 +25,8 @@ APEX is part of the ACCERT package. The code is in ``src/apex``, the tests in
    install
    input
    running
+   storage
+   uncertainty
    reliability
    accert_coupling
 
