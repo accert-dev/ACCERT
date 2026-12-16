@@ -3,24 +3,14 @@
 All notable changes to APEX are recorded here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/). Newest on top.
 
-## [0.1.0] — unreleased
+## [0.1.1] — unreleased
 
-### Moved into ACCERT
-- APEX is now the `apex` package inside ACCERT (`src/apex`) and is installed
-  with it. It uses ACCERT's pyproject.toml, requirements.txt and Python
-  requirement (3.10 or newer). The tests are in `test/apex`, the examples in
-  `tutorial/apex`, and the manual in `src/apex/doc`. New changes are recorded
-  in the ACCERT `CHANGELOG.md`.
-- The ACCERT bridge is `apex.integration.accert` with an `accert-apex`
-  command.
-- Removed the Excel mode (`apex/excel/`, `build_combined_excel`,
-  `build_reliability_excel`, `combine`, and the `apex excel`,
-  `apex reliability-excel` and `apex combine` commands) together with its
-  tests. The entries below that mention Excel mode or the legacy builders
-  describe the GitLab history only. APEX still writes its summary workbook
-  through `apex.reporting`, and the reliability tool writes its own workbook.
-- The manual moved from `docs/manual/` to `src/apex/doc/`. The GitLab
-  `docs/source/design.md` and `CONTRIBUTING.md` were not brought over.
+### Manual
+- Technical Documentation updated for the December 2026 OSTI release
+  (`src/apex/doc/APEX_manual_ANL.tex`): describes the Python implementation
+  only (Excel-mode material removed), adds Section 12 on the uncertainty and
+  sensitivity tools, and carries the version number on the title page.
+  `MANUAL_REV` follows it.
 
 ### Battery storage and uncertainty tools (from GitLab main 4aec08d)
 - Optional battery storage (BESS) price adder on all four modes, off by
@@ -40,6 +30,25 @@ All notable changes to APEX are recorded here. Format loosely follows
   100 MWe) and take flags only.
 - The Excel dashboard and the formula workbooks that go with these tools stay
   in the GitLab APEX repository.
+
+## [0.1.0] — 2026-12-06 (ACCERT #66, `development` branch)
+
+### Moved into ACCERT
+- APEX is now the `apex` package inside ACCERT (`src/apex`) and is installed
+  with it. It uses ACCERT's pyproject.toml, requirements.txt and Python
+  requirement (3.10 or newer). The tests are in `test/apex`, the examples in
+  `tutorial/apex`, and the manual in `src/apex/doc`. New changes are recorded
+  in the ACCERT `CHANGELOG.md`.
+- The ACCERT bridge is `apex.integration.accert` with an `accert-apex`
+  command.
+- Removed the Excel mode (`apex/excel/`, `build_combined_excel`,
+  `build_reliability_excel`, `combine`, and the `apex excel`,
+  `apex reliability-excel` and `apex combine` commands) together with its
+  tests. The entries below that mention Excel mode or the legacy builders
+  describe the GitLab history only. APEX still writes its summary workbook
+  through `apex.reporting`, and the reliability tool writes its own workbook.
+- The manual moved from `docs/manual/` to `src/apex/doc/`. The GitLab
+  `docs/source/design.md` and `CONTRIBUTING.md` were not brought over.
 
 ### Added 
 - **Core equation layer** (`apex/core/`), all numeric and validated:
