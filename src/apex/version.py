@@ -6,7 +6,7 @@ Bump __version__ when the ScenarioInput contract changes."""
 __version__ = "0.1.0"
 
 # The APEX Technical Documentation is the equation reference for this package.
-MANUAL_REV = "APEX Technical Documentation (Sept 2026)"
+MANUAL_REV = "APEX Technical Documentation (Dec 2026)"
 MANUAL_FILE = "src/apex/doc/APEX_manual_ANL.tex"
 MANUAL_DOI = "https://doi.org/10.2172/3915551"
 
