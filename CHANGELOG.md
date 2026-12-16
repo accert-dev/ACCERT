@@ -12,8 +12,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - ACCERT to APEX bridge (`apex.integration.accert`, `accert-apex` command) that passes the ACCERT total OCC to APEX as an external OCC override, with an AP1000 example.
 - `apex` and `apex-reliability` commands.
 - APEX installation, input, usage, reliability, and coupling pages in the User's Guide.
-- APEX battery storage price adder (`StorageInputs`, off by default) and APEX uncertainty and sensitivity tools (`apex uq`, `apex sensitivity`, `apex uprate-uq`, `apex uprate-sensitivity`, `apex.analysis`), with User's Guide pages (APEX 0.1.1).
-- APEX technical manual updated for the December 2026 OSTI release (APEX 0.1.1): Python implementation only, with a new uncertainty and sensitivity section.
+- APEX battery storage price adder (`StorageInputs`, off by default) and APEX uncertainty and sensitivity tools (`apex uq`, `apex sensitivity`, `apex uprate-uq`, `apex uprate-sensitivity`, `apex.analysis`), with User's Guide pages (APEX 0.2.0).
+- APEX technical manual updated for the December 2026 OSTI release (APEX 0.2.0): Python implementation only, with a new uncertainty and sensitivity section.
 
 ### Changed
 - `xlsxwriter` added and `openpyxl` raised to 3.1.5 in the dependencies.

@@ -3,7 +3,7 @@
 All notable changes to APEX are recorded here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/). Newest on top.
 
-## [0.1.1] — unreleased
+## [0.2.0] — unreleased
 
 ### Manual
 - Technical Documentation updated for the December 2026 OSTI release
