@@ -133,13 +133,29 @@ def evaluate_from_components(
     effective_avg_occ = sum(occ_units) / len(occ_units)
     p1, p2, p3, p4 = dcf_mod.phased_modes(di, mankala_base, inp.dc_ownership_share)
 
+    # --- Optional BESS storage adder (off by default; same adder on std & phased) ---
+    from apex.core import storage as storage_mod
+    adders = storage_mod.storage_adders(
+        inp.storage,
+        total_cap_mwe=total_cap, cf=cf, gen_mwh=gen,
+        contracted_mwh=contracted_total_mwe * 8760 * cf,
+        dc_consumption_mwh=dc_consumption,
+        wacc_real=wacc_real, wacc_nom_op=wacc_op_nom, wacc_nom_con=wacc_con_nom,
+        inflation=fin.inflation, tax_rate=fin.tax_rate,
+        project_life_yr=tech.project_life_yr, ppa_duration_yr=tech.ppa_duration_yr,
+        dc_ownership_share=inp.dc_ownership_share,
+        dc_coc_real=inp.dc_cost_of_capital_real, dollar_year=inp.dollar_year,
+    )
+    a1, a2, a3, a4 = adders["mode1"], adders["mode2"], adders["mode3"], adders["mode4"]
+
     modes = ModeResults(
-        mode1_lcoe_std=m1, mode1_lcoe_phased=p1,
-        mode2_ppa_std=m2, mode2_ppa_phased=p2,
-        mode3_ppa_std=m3, mode3_ppa_phased=p3,
-        mode4_ppa_std=m4, mode4_ppa_phased=p4,
+        mode1_lcoe_std=m1 + a1, mode1_lcoe_phased=p1 + a1,
+        mode2_ppa_std=m2 + a2, mode2_ppa_phased=p2 + a2,
+        mode3_ppa_std=m3 + a3, mode3_ppa_phased=p3 + a3,
+        mode4_ppa_std=m4 + a4, mode4_ppa_phased=p4 + a4,
     )
     extras = {
+        "storage_adders": adders,
         "occ_1st_unit_per_kwe": occ_1st,
         "tci_all_at_once_per_kwe": tci_all_kwe,
         "capacity_factor": cf,

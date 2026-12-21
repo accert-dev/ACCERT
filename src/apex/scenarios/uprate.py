@@ -21,6 +21,7 @@ from apex.core import (
     occ as occ_mod,
     plant,
     residual,
+    storage as storage_mod,
     tax_credits,
 )
 from apex.core.constants import (
@@ -538,15 +539,38 @@ def evaluate_strategy(
         inp.dc_ownership_share,
     )
 
+    # Optional BESS storage adder (off by default -> prices unchanged). As in the
+    # Uprate workbook, the battery is sized on the incremental uprated capacity,
+    # and the same adder applies to the standard and phased price of each mode.
+    adders = storage_mod.storage_adders(
+        inp.storage,
+        total_cap_mwe=total_uprate_mw,
+        cf=cf,
+        gen_mwh=annual_gen_mwh,
+        contracted_mwh=m2_contracted_mw * 8760.0 * cf,
+        dc_consumption_mwh=dc_consumption_mwh,
+        wacc_real=wacc_real,
+        wacc_nom_op=wacc_op_nom,
+        wacc_nom_con=wacc_con_nom,
+        inflation=fin.inflation,
+        tax_rate=fin.tax_rate,
+        project_life_yr=tech.project_life_yr,
+        ppa_duration_yr=tech.ppa_duration_yr,
+        dc_ownership_share=inp.dc_ownership_share,
+        dc_coc_real=inp.dc_cost_of_capital_real,
+        dollar_year=inp.dollar_year,
+    )
+    a1, a2, a3, a4 = (adders[m] for m in ("mode1", "mode2", "mode3", "mode4"))
+
     modes = ModeResults(
-        mode1_lcoe_std=mode1_std,
-        mode1_lcoe_phased=mode1_phased,
-        mode2_ppa_std=mode2_std,
-        mode2_ppa_phased=mode2_phased,
-        mode3_ppa_std=mode3_std,
-        mode3_ppa_phased=mode3_phased,
-        mode4_ppa_std=mode4_std,
-        mode4_ppa_phased=mode4_phased,
+        mode1_lcoe_std=mode1_std + a1,
+        mode1_lcoe_phased=mode1_phased + a1,
+        mode2_ppa_std=mode2_std + a2,
+        mode2_ppa_phased=mode2_phased + a2,
+        mode3_ppa_std=mode3_std + a3,
+        mode3_ppa_phased=mode3_phased + a3,
+        mode4_ppa_std=mode4_std + a4,
+        mode4_ppa_phased=mode4_phased + a4,
     )
 
     return UprateStrategyResult(
