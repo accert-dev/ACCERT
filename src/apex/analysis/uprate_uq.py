@@ -659,6 +659,8 @@ def main(argv=None):
     p.add_argument("--dc-cost-of-capital", dest="dc_cost_of_capital_real", type=float, default=None, help="B184 Mode-4 DC cost of capital")
     p.add_argument("--dc-ownership-share", dest="dc_ownership_share", type=float, default=None, help="B185 DC ownership share")
     args = p.parse_args(argv)
+    if args.n < 2:
+        p.error("--n must be at least 2 (the sample standard deviation needs two or more scenarios)")
     if args.capacity_factor is not None:
         PROP["cf_override"] = args.capacity_factor
 

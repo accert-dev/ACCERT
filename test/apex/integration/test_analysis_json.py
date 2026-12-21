@@ -123,3 +123,22 @@ def test_uprate_tools_run_from_the_apex_command(tool, tmp_path):
     extra = ["--n", "20", "--seed", "1"] if tool == "uprate-uq" else ["--points", "3"]
     assert apex_main([tool, *extra, "--out", str(out)]) == 0
     assert out.exists()
+
+
+@pytest.mark.parametrize("tool", ["uq", "uprate-uq"])
+def test_uq_tools_need_at_least_two_scenarios(tool, tmp_path):
+    out = tmp_path / f"{tool}.xlsx"
+    with pytest.raises(SystemExit) as exc:
+        apex_main([tool, "--n", "1", "--out", str(out)])
+    assert exc.value.code == 2
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("tool, extra", [("uq", ["--n", "20"]),
+                                         ("sensitivity", ["--points", "3"])])
+def test_json_out_creates_its_folder(tool, extra, scenario_file, tmp_path):
+    out_json = tmp_path / "results" / tool / "summary.json"
+    assert apex_main([tool, "--input", str(scenario_file), "--scenarios", "greenfield",
+                      *extra, "--out", str(tmp_path / f"{tool}.xlsx"),
+                      "--json-out", str(out_json)]) == 0
+    assert "greenfield" in json.loads(out_json.read_text())

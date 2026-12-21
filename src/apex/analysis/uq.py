@@ -664,6 +664,8 @@ def main(argv=None):
                         "reference row (matches the sheet when storage is off)")
     ac.add_baseline_args(p)
     args = p.parse_args(argv)
+    if args.n < 2:
+        p.error("--n must be at least 2 (the sample standard deviation needs two or more scenarios)")
 
     # Apply any CLI overrides onto the module CONFIG (None => keep the default).
     if args.percentile is not None:
@@ -740,9 +742,11 @@ def main(argv=None):
                          uprate_note=False)
     print(f"\nWrote {os.path.abspath(out)}")
     if args.json_out:
-        with open(os.path.expanduser(args.json_out), "w", encoding="utf-8") as f:
+        json_path = os.path.abspath(os.path.expanduser(args.json_out))
+        os.makedirs(os.path.dirname(json_path), exist_ok=True)
+        with open(json_path, "w", encoding="utf-8") as f:
             json.dump(summary(results), f, indent=2)
-        print(f"Wrote {os.path.abspath(os.path.expanduser(args.json_out))}")
+        print(f"Wrote {json_path}")
     print("Open it and see the '<Scenario> Results' sheets for distributions & charts.")
     return 0
 

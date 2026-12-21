@@ -467,9 +467,11 @@ def main(argv=None):
                          uprate_note=False)
     print(f"\nWrote {os.path.abspath(out)}")
     if args.json_out:
-        with open(os.path.expanduser(args.json_out), "w", encoding="utf-8") as f:
+        json_path = os.path.abspath(os.path.expanduser(args.json_out))
+        os.makedirs(os.path.dirname(json_path), exist_ok=True)
+        with open(json_path, "w", encoding="utf-8") as f:
             json.dump(summary(results), f, indent=2)
-        print(f"Wrote {os.path.abspath(os.path.expanduser(args.json_out))}")
+        print(f"Wrote {json_path}")
     print("Open it and see each scenario sheet for the four tornado charts.")
     return 0
 
